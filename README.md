@@ -47,6 +47,12 @@ From the pinned run in `artifacts/fisher_bijection_vs_degeneracy/`:
 
 The dichotomy threshold is refuted by this parameterization: state-space collisions and modest Fisher concentration appear in Arm B, but not `T1/T3 > 100`; no arm shows positive `sqrt(L)` scaling.
 
+## License and boundary
+
+- This repository is limited to the benchmark harness (`Makefile`, `README.md`, `tests/prove_fisher_bijection.sh`, `tools/fisher_experiment.rs`, `tools/dyadic.rs`, `tools/sha256.rs`), the standalone C11 proof checker (`tools/verify_proof.c` and pinned `tools/verify_proof_c11`), and emitted artifacts under `artifacts/fisher_bijection_vs_degeneracy/`.
+- `tools/verify_proof.c` is copied verbatim from `coyote-apple/tools/verify_proof.c`. The unchanged Coyote-Apple license and copyright notice are included in `LICENSE`.
+- No internal compiler lowering passes from `coyote-apple` are copied into this repository. The harness invokes an external `coyote-apple` binary and verifies only its emitted sources, netlists, logs, and proof receipts.
+
 ## Artifacts
 
 - `artifacts/fisher_bijection_vs_degeneracy/diagonals.json` — full 240-config × 64-entry sorted diagonals and per-config metrics.
