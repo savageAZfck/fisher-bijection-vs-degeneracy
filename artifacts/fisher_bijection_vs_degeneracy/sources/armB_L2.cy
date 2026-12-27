@@ -1,0 +1,14 @@
+// Generated deterministic Arm B irreversible control (W=64, P=64).
+// Matched shared parameter table: AND key_a, XOR key_b per layer.
+host fn fisher_stack(st: i64, theta: i64) -> i64 {
+    var v = st;
+    v = bitand(v, rotl(theta, 8));
+    v = bitxor(v, rotl(theta, 14));
+    v = bitand(v, rotl(theta, 15));
+    v = bitxor(v, rotl(theta, 25));
+    return v;
+}
+
+host fn main() -> i64 {
+    return 0;
+}

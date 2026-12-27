@@ -1,0 +1,6 @@
+STDOUT:
+revcheck — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/fisher_bijection_vs_degeneracy/sources/armA_L3.cy (1 pairs, tol 0)
+  ✓ fisher_stack ↔ fisher_stack_inv      max|Δ| 0.000000 
+✓ pass — inv∘f = id on every rev pair
+
+STDERR:

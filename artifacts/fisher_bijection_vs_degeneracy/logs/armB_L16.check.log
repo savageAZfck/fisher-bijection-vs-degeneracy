@@ -1,0 +1,5 @@
+STDOUT:
+✓ /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/fisher_bijection_vs_degeneracy/sources/armB_L16.cy — checked
+  host:     2 fns (0 reflex), 0 globals, 2 structs, 2 enums
+
+STDERR:
