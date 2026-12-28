@@ -24,7 +24,7 @@ fi
 echo "== prove_fisher_bijection: build, prove, run, verify, tamper =="
 rm -rf "$OUT"
 RUNLOG="$LOGDIR/fisher_bijection_run.log"
-"$BIN" --out "$OUT" --coyote "$COYOTE" --c11-checker "$ROOT/tools/verify_proof_c11" > "$RUNLOG" 2>&1 || {
+"$BIN" --out "$OUT" --original-only --coyote "$COYOTE" --c11-checker "$ROOT/tools/verify_proof_c11" > "$RUNLOG" 2>&1 || {
     tail -80 "$RUNLOG" >&2
     fail "fisher_experiment failed"
 }
@@ -104,7 +104,7 @@ tamper_one_byte probes_tamper probes.tsv
 
 # Deterministic rerun: same pinned seeds and sources must yield the exact same manifest.
 before="$(shasum -a 256 "$OUT/SHA256SUMS" | awk '{print $1}')"
-"$BIN" --out "$OUT" --coyote "$COYOTE" --c11-checker "$ROOT/tools/verify_proof_c11" > "$LOGDIR/fisher_bijection_run_repro.log" 2>&1 || fail "deterministic rerun failed"
+"$BIN" --out "$OUT" --original-only --coyote "$COYOTE" --c11-checker "$ROOT/tools/verify_proof_c11" > "$LOGDIR/fisher_bijection_run_repro.log" 2>&1 || fail "deterministic rerun failed"
 after="$(shasum -a 256 "$OUT/SHA256SUMS" | awk '{print $1}')"
 [ "$before" = "$after" ] || fail "SHA256SUMS changed across deterministic rerun: $before != $after"
 "$BIN" --verify-artifacts "$OUT" > "$LOGDIR/fisher_verify_repro.log" 2>&1 || fail "reproduced artifacts failed verification"

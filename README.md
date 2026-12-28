@@ -26,9 +26,12 @@ Standalone fail-closed experiment comparing matched reversible, irreversible, an
 Requirements: Rust (`rustc`) and `coyote-apple` binary. Override the coyote path with `COYOTE=/path/to/coyote-apple`.
 
 ```sh
-make prove      # build, run all gates, verify artifacts, tamper negatives, deterministic rerun
-make run        # run experiment and emit artifacts
-make verify     # verify SHA256SUMS and structured receipts
+make prove        # build, run all gates, verify artifacts, tamper negatives, deterministic rerun
+make prove-toggle # run only the per-layer key flip sweep proof harness
+make run          # run experiment and emit both artifact sets
+make run-toggle   # run only the per-layer key flip sweep
+make verify       # verify SHA256SUMS and structured receipts for both artifact sets
+make verify-toggle # verify only the per-layer toggle artifacts
 ```
 
 ## Measured result
@@ -47,9 +50,27 @@ From the pinned run in `artifacts/fisher_bijection_vs_degeneracy/`:
 
 The dichotomy threshold is refuted by this parameterization: state-space collisions and modest Fisher concentration appear in Arm B, but not `T1/T3 > 100`; no arm shows positive `sqrt(L)` scaling.
 
+## Per-layer key flip sweep (`toggle_distance`, `local`)
+
+The same tool also runs the per-layer key flip sweep for Arms A, B, and C at the same depths, 5 pinned seeds, and 1,000 probes per seed:
+
+- Unperturbed forward pass: all `L` layers use the seed baseline `theta`.
+- Perturbation: exactly one key bit `b in 0..63` in exactly one layer `l in 0..L-1` per evaluation, giving `64 * L` coordinates per arm/depth/seed.
+- Score: exact integer sum over all 1,000 probes of squared Hamming distance `popcount(y1 xor y0)^2`.
+- Sorted ascending: `T1` is the mean of the top `ceil(n/100)` entries (minimum 1), and `T3` is the mean of the bottom `n/2` entries, using outward-rounded 120-bit dyadic intervals from `tools/dyadic.rs`.
+- When `T3 == 0`, `T1/T3` is recorded explicitly as undefined with status `undefined_t3_zero` and reason `T3 == 0; T1/T3 is undefined (no epsilon substitution, no zero clamp)`. Exact zero-entry counts are recorded per arm, depth, and seed.
+- Arm A is gated first through `revcheck --tol 0`, `garbage_bits_max = 0`, `landauer_floor_joules = 0.0`, `prove`, and `tools/verify_proof_c11` for every depth before any toggle row is accepted.
+- Outputs are under `artifacts/per_layer_toggle_check/` with `SHA256SUMS`; one-byte tamper negative controls are in `tests/prove_per_layer_toggle_check.sh`.
+
+Measured `L = 20` 5-seed geometric mean and `[min, max]` range from the pinned run:
+
+- Arm A reversible: geometric mean interval `6.1952980487759742..6.1952980487759743`, range `[5.8690145894313320, 6.5910781506761944]`, zero entries `0`. Reference value: `6.21`.
+- Arm B irreversible: `T1/T3` undefined at `L = 20` (`0/5` defined seeds), zero entries `5,581 / 6,400` coordinates, all 5 seeds have `> 50%` zeros; `L = 8, 12, 16, 20` all have `> 50%` zeros and `0` defined seeds. Reference: undefined with `> 50%` zeros from `L = 8` onward.
+- Arm C HaPPY GF(2): geometric mean interval `4.9339920287636686..4.9339920287636687`, range `[3.9245677940205820, 6.7260716230045826]`, zero entries `0`. Reference value: `4.96`.
+
 ## License and boundary
 
-- This repository is limited to the benchmark harness (`Makefile`, `README.md`, `tests/prove_fisher_bijection.sh`, `tools/fisher_experiment.rs`, `tools/dyadic.rs`, `tools/sha256.rs`), the standalone C11 proof checker (`tools/verify_proof.c` and pinned `tools/verify_proof_c11`), and emitted artifacts under `artifacts/fisher_bijection_vs_degeneracy/`.
+- This repository is limited to the benchmark harness (`Makefile`, `README.md`, `tests/prove_fisher_bijection.sh`, `tests/prove_per_layer_toggle_check.sh`, `tools/fisher_experiment.rs`, `tools/dyadic.rs`, `tools/sha256.rs`), the standalone C11 proof checker (`tools/verify_proof.c` and pinned `tools/verify_proof_c11`), and emitted artifacts under `artifacts/fisher_bijection_vs_degeneracy/` and `artifacts/per_layer_toggle_check/`.
 - `tools/verify_proof.c` is copied verbatim from `coyote-apple/tools/verify_proof.c`. The unchanged Coyote-Apple license and copyright notice are included in `LICENSE`.
 - No internal compiler lowering passes from `coyote-apple` are copied into this repository. The harness invokes an external `coyote-apple` binary and verifies only its emitted sources, netlists, logs, and proof receipts.
 
@@ -61,3 +82,5 @@ The dichotomy threshold is refuted by this parameterization: state-space collisi
 - `artifacts/fisher_bijection_vs_degeneracy/SHA256SUMS` — pinned hashes for every emitted source, netlist, log, probe table, and JSON artifact.
 - `artifacts/fisher_bijection_vs_degeneracy/netlists/` and `sources/` — emitted Arm A netlists and `.cy` sources.
 - `tests/prove_fisher_bijection.sh` — includes one-byte tamper negative controls for netlists, Fisher JSON, summary JSON, and probe table, plus deterministic rerun check.
+- `artifacts/per_layer_toggle_check/` — per-layer key flip sweep `toggle_scores.json` (all 68,160 exact integer coordinate scores), `summary.json` (T1/T3 intervals, undefined statuses, exact zero counts, L=20 geometric means and ranges, gate receipts, digests), `receipts.json`, `SHA256SUMS`, probes, and proved Arm A sources/netlists/logs.
+- `tests/prove_per_layer_toggle_check.sh` — fail-closed proof harness for the sweep, including gate log checks, structured artifact verification, one-byte tamper negative controls, and deterministic rerun.

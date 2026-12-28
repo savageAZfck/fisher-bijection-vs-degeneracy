@@ -97,6 +97,30 @@ fn eval_b(mut v: u64, theta: u64, steps: usize) -> u64 {
     v
 }
 
+// Per-layer key flip evaluation: all layers use the baseline theta except
+// exactly one layer l, where key bit b is toggled (theta xor (1<<b)).
+fn eval_a_toggle(mut v: u64, theta: u64, steps: usize, pert_layer: usize, pert_bit: u32) -> u64 {
+    let delta = 1u64 << pert_bit;
+    for l in 0..steps {
+        let th = if l == pert_layer { theta ^ delta } else { theta };
+        let (ra, rb) = rot_schedule(l);
+        v ^= th.rotate_left(ra);
+        v = v.wrapping_add(th.rotate_left(rb));
+    }
+    v
+}
+
+fn eval_b_toggle(mut v: u64, theta: u64, steps: usize, pert_layer: usize, pert_bit: u32) -> u64 {
+    let delta = 1u64 << pert_bit;
+    for l in 0..steps {
+        let th = if l == pert_layer { theta ^ delta } else { theta };
+        let (ra, rb) = rot_schedule(l);
+        v &= th.rotate_left(ra);
+        v ^= th.rotate_left(rb);
+    }
+    v
+}
+
 // -------------------------- minimal JSON parser --------------------------
 
 #[derive(Clone, Debug)]
@@ -739,6 +763,25 @@ impl HappyNetwork {
     fn eval(&self, mut v: u64, theta: u64, steps: usize) -> u64 {
         for l in 0..steps {
             v = self.layer(v, theta, l);
+        }
+        v
+    }
+    fn eval_toggle(
+        &self,
+        mut v: u64,
+        theta: u64,
+        steps: usize,
+        pert_layer: usize,
+        pert_bit: u32,
+    ) -> u64 {
+        let delta = 1u64 << pert_bit;
+        for l in 0..steps {
+            v = self.apply_h(v);
+            let th = if l == pert_layer { theta ^ delta } else { theta };
+            let (ra, rb) = rot_schedule(l);
+            let key_a = th.rotate_left(ra);
+            v ^= v.rotate_left(ra) & key_a;
+            v ^= th.rotate_left(rb);
         }
         v
     }
@@ -1625,6 +1668,853 @@ fn verify_artifacts(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
+// -------------------------- per-layer key flip sweep --------------------------
+
+const TOGGLE_ARMS: [&str; 3] = [
+    "armA_reversible",
+    "armB_irreversible",
+    "armC_happy_gf2",
+];
+
+#[derive(Clone)]
+struct ToggleCoord {
+    layer: usize,
+    bit: u32,
+    score: u64,
+}
+
+#[derive(Clone)]
+struct ToggleSeedResult {
+    arm: &'static str,
+    depth: usize,
+    seed_index: usize,
+    seed: u64,
+    theta: u64,
+    coordinate_count: usize,
+    top_count: usize,
+    bottom_count: usize,
+    zero_count: usize,
+    top_sum: u64,
+    bottom_sum: u64,
+    t1: Iv,
+    t3: Iv,
+    ratio: Option<Iv>,
+    status: &'static str,
+    entries: Vec<ToggleCoord>,
+}
+
+fn toggle_coordinates(
+    arm: &'static str,
+    happy: &HappyNetwork,
+    probes: &[u64],
+    theta: u64,
+    depth: usize,
+) -> Vec<ToggleCoord> {
+    let mut y0s = Vec::with_capacity(probes.len());
+    for &x in probes {
+        let y0 = match arm {
+            "armA_reversible" => eval_a(x, theta, depth),
+            "armB_irreversible" => eval_b(x, theta, depth),
+            "armC_happy_gf2" => happy.eval(x, theta, depth),
+            _ => unreachable!(),
+        };
+        y0s.push(y0);
+    }
+    let mut out = Vec::with_capacity(64 * depth);
+    for l in 0..depth {
+        for b in 0..64u32 {
+            let mut sum = 0u64;
+            for (mi, &x) in probes.iter().enumerate() {
+                let y1 = match arm {
+                    "armA_reversible" => eval_a_toggle(x, theta, depth, l, b),
+                    "armB_irreversible" => eval_b_toggle(x, theta, depth, l, b),
+                    "armC_happy_gf2" => happy.eval_toggle(x, theta, depth, l, b),
+                    _ => unreachable!(),
+                };
+                let d = (y0s[mi] ^ y1).count_ones() as u64;
+                sum += d * d;
+            }
+            out.push(ToggleCoord { layer: l, bit: b, score: sum });
+        }
+    }
+    out
+}
+
+fn summarize_toggle(
+    mut coords: Vec<ToggleCoord>,
+    arm: &'static str,
+    depth: usize,
+    seed_index: usize,
+    seed: u64,
+    theta: u64,
+) -> Result<ToggleSeedResult, String> {
+    let n = coords.len();
+    if n != 64 * depth {
+        return Err(format!("toggle coordinate count {n} != {}", 64 * depth));
+    }
+    coords.sort_by(|a, b| {
+        a.score
+            .cmp(&b.score)
+            .then(a.layer.cmp(&b.layer))
+            .then(a.bit.cmp(&b.bit))
+    });
+    let bottom_count = n / 2;
+    // Ceiling of 1% of entries, with a minimum of one entry.
+    let top_count = ((n + 99) / 100).max(1);
+    let zero_count = coords.iter().filter(|c| c.score == 0).count();
+    let bottom_sum: u64 = coords[..bottom_count].iter().map(|c| c.score).sum();
+    let top_sum: u64 = coords[n - top_count..].iter().map(|c| c.score).sum();
+    let t1 = Iv::from_i128(top_sum as i128).div_small(top_count as u32);
+    let t3 = Iv::from_i128(bottom_sum as i128).div_small(bottom_count as u32);
+    let (ratio, status) = if bottom_sum == 0 {
+        (None, "undefined_t3_zero")
+    } else {
+        (Some(t1.div_pos(&t3)), "defined")
+    };
+    Ok(ToggleSeedResult {
+        arm,
+        depth,
+        seed_index,
+        seed,
+        theta,
+        coordinate_count: n,
+        top_count,
+        bottom_count,
+        zero_count,
+        top_sum,
+        bottom_sum,
+        t1,
+        t3,
+        ratio,
+        status,
+        entries: coords,
+    })
+}
+
+fn opt_iv_json(iv: &Option<Iv>) -> String {
+    match iv {
+        Some(x) => x.to_json_fields(),
+        None => "null".to_string(),
+    }
+}
+
+fn toggle_seed_compact_json(r: &ToggleSeedResult) -> String {
+    format!(
+        "{{\"seed_index\":{},\"seed\":\"{}\",\"theta\":\"{}\",\"coordinate_count\":{},\"zero_count\":{},\"zero_fraction_gt_half\":{},\"top_count\":{},\"bottom_count\":{},\"top_sum\":{},\"bottom_sum\":{},\"t1\":{},\"t3\":{},\"t1_t3_status\":\"{}\",\"t1_t3\":{},\"t1_t3_undefined_reason\":{}}}",
+        r.seed_index,
+        hex64(r.seed),
+        hex64(r.theta),
+        r.coordinate_count,
+        r.zero_count,
+        r.zero_count * 2 > r.coordinate_count,
+        r.top_count,
+        r.bottom_count,
+        r.top_sum,
+        r.bottom_sum,
+        r.t1.to_json_fields(),
+        r.t3.to_json_fields(),
+        r.status,
+        opt_iv_json(&r.ratio),
+        if r.ratio.is_none() {
+            "\"T3 == 0; T1/T3 is undefined (no epsilon substitution, no zero clamp)\"".to_string()
+        } else {
+            "null".to_string()
+        },
+    )
+}
+
+fn toggle_scores_json(results: &[ToggleSeedResult]) -> String {
+    let mut s = String::new();
+    s.push_str("{\n");
+    s.push_str("\"schema\":\"orbit-rev.fisher-per-layer-toggle-scores/1\",\n");
+    s.push_str("\"width_bits\":64,\"key_bits\":64,\"probe_count_per_seed\":1000,\"seed_count\":5,\n");
+    s.push_str(&format!("\"depths\":{:?},\n", DEPTHS));
+    s.push_str("\"arms\":[\"armA_reversible\",\"armB_irreversible\",\"armC_happy_gf2\"],\n");
+    s.push_str("\"score_definition\":\"score(l,b) = sum_m popcount(y(theta_l = theta xor e_b at layer l, other layers baseline theta, x_m) xor y(theta, x_m))^2, exact integer\",\n");
+    s.push_str("\"configs\":[\n");
+    for (ri, r) in results.iter().enumerate() {
+        if ri > 0 {
+            s.push_str(",\n");
+        }
+        s.push_str(&format!(
+            "{{\"arm\":\"{}\",\"depth\":{},\"seed_index\":{},\"seed\":\"{}\",\"theta\":\"{}\",\"coordinate_count\":{},\"top_count\":{},\"bottom_count\":{},\"zero_count\":{},\"top_sum\":{},\"bottom_sum\":{},\"t1_t3_status\":\"{}\",\"t1_t3\":{},\"t1_t3_undefined_reason\":{},\"t1\":{},\"t3\":{},\"entries\":[",
+            r.arm,
+            r.depth,
+            r.seed_index,
+            hex64(r.seed),
+            hex64(r.theta),
+            r.coordinate_count,
+            r.top_count,
+            r.bottom_count,
+            r.zero_count,
+            r.top_sum,
+            r.bottom_sum,
+            r.status,
+            opt_iv_json(&r.ratio),
+            if r.ratio.is_none() {
+                "\"T3 == 0; T1/T3 is undefined (no epsilon substitution, no zero clamp)\""
+            } else {
+                "null"
+            },
+            r.t1.to_json_fields(),
+            r.t3.to_json_fields(),
+        ));
+        for (i, e) in r.entries.iter().enumerate() {
+            if i > 0 {
+                s.push(',');
+            }
+            s.push_str(&format!(
+                "{{\"rank\":{},\"coordinate\":{},\"layer\":{},\"bit\":{},\"score\":{}}}",
+                i + 1,
+                e.layer * 64 + e.bit as usize,
+                e.layer,
+                e.bit,
+                e.score
+            ));
+        }
+        s.push_str("]}");
+    }
+    s.push_str("\n]\n}\n");
+    s
+}
+
+fn gate_receipts_json(receipts: &[GateReceipt]) -> String {
+    let mut s = String::from("[\n");
+    for (i, r) in receipts.iter().enumerate() {
+        if i > 0 {
+            s.push_str(",\n");
+        }
+        s.push_str(&format!(
+            "{{\"depth\":{},\"source\":\"{}\",\"source_sha256\":\"{}\",\"netlist\":\"{}\",\"netlist_sha256\":\"{}\",\"coyote_netlist_sha256\":\"{}\",\"wires\":{},\"bits\":{},\"gates\":{},\"cnot\":{},\"toffoli\":{},\"not\":{},\"revcheck_pass\":{},\"max_diff_zero\":{},\"garbage_bits_max\":{},\"landauer_floor_joules\":{},\"therm_garbage_bits\":{},\"therm_landauer_floor_joules\":{},\"therm_verdict_pass\":{},\"prove_pass\":{},\"prove_equiv_forward\":{},\"prove_reversing_restores_every_wire\":{},\"proof_sha256\":\"{}\",\"c11_verify_pass\":{}}}",
+            r.depth,
+            r.source_path,
+            r.source_sha256,
+            r.netlist_path,
+            r.netlist_sha256,
+            r.coyote_netlist_sha256,
+            r.wires,
+            r.bits,
+            r.gates,
+            r.cnot,
+            r.toffoli,
+            r.not,
+            r.revcheck_pass,
+            r.max_diff_zero,
+            r.garbage_bits_max,
+            fmt_f64(r.landauer_floor_joules),
+            r.therm_garbage_bits,
+            fmt_f64(r.therm_landauer),
+            r.therm_verdict_pass,
+            r.prove_pass,
+            r.prove_equiv_forward,
+            r.prove_reversing,
+            r.proof_sha256,
+            r.c11_pass,
+        ));
+    }
+    s.push_str("\n]");
+    s
+}
+
+struct ToggleAgg {
+    arm: &'static str,
+    depth: usize,
+    coordinate_count: usize,
+    top_count: usize,
+    bottom_count: usize,
+    defined_count: usize,
+    zero_count_total: u64,
+    zero_count_by_seed: Vec<usize>,
+    zero_fraction_gt_half_all_seeds: bool,
+    zero_fraction_gt_half_any_seed: bool,
+    geometric_mean: Option<Iv>,
+    range: Option<Iv>,
+}
+
+fn build_toggle_aggs(results: &[ToggleSeedResult]) -> Result<Vec<ToggleAgg>, String> {
+    let mut aggs = Vec::new();
+    for &arm in TOGGLE_ARMS.iter() {
+        for &depth in DEPTHS.iter() {
+            let sel: Vec<&ToggleSeedResult> = results
+                .iter()
+                .filter(|r| r.arm == arm && r.depth == depth)
+                .collect();
+            if sel.len() != SEEDS.len() {
+                return Err(format!("toggle aggregation missing seeds arm={arm} depth={depth}"));
+            }
+            let defined: Vec<&Iv> = sel.iter().filter_map(|r| r.ratio.as_ref()).collect();
+            let defined_count = defined.len();
+            let (geometric_mean, range) = if defined_count == SEEDS.len() {
+                let mut prod = Iv::one();
+                for r in &defined {
+                    prod = prod.mul(r);
+                }
+                let geo = nth_root_interval(&prod, SEEDS.len() as u32);
+                let mut min_lo = defined[0].lo.clone();
+                let mut max_hi = defined[0].hi.clone();
+                for r in defined.iter().skip(1) {
+                    if r.lo.cmp_val(&min_lo) == Ordering::Less {
+                        min_lo = r.lo.clone();
+                    }
+                    if r.hi.cmp_val(&max_hi) == Ordering::Greater {
+                        max_hi = r.hi.clone();
+                    }
+                }
+                (Some(geo), Some(Iv::new(min_lo, max_hi)))
+            } else {
+                (None, None)
+            };
+            let zero_count_by_seed: Vec<usize> = sel.iter().map(|r| r.zero_count).collect();
+            aggs.push(ToggleAgg {
+                arm,
+                depth,
+                coordinate_count: sel[0].coordinate_count,
+                top_count: sel[0].top_count,
+                bottom_count: sel[0].bottom_count,
+                defined_count,
+                zero_count_total: zero_count_by_seed.iter().map(|&z| z as u64).sum(),
+                zero_fraction_gt_half_all_seeds: sel
+                    .iter()
+                    .all(|r| r.zero_count * 2 > r.coordinate_count),
+                zero_fraction_gt_half_any_seed: sel
+                    .iter()
+                    .any(|r| r.zero_count * 2 > r.coordinate_count),
+                zero_count_by_seed,
+                geometric_mean,
+                range,
+            });
+        }
+    }
+    Ok(aggs)
+}
+
+fn verify_toggle_artifacts(root: &Path) -> Result<(), String> {
+    let manifest_path = root.join("SHA256SUMS");
+    let manifest = fs::read_to_string(&manifest_path)
+        .map_err(|e| format!("read {}: {e}", manifest_path.display()))?;
+    if manifest.trim().is_empty() {
+        return Err("toggle SHA256SUMS empty".into());
+    }
+    let mut count = 0usize;
+    for line in manifest.lines() {
+        let line = line.trim_end();
+        if line.is_empty() {
+            continue;
+        }
+        let (hash, rel) = line
+            .split_once("  ")
+            .ok_or_else(|| format!("bad toggle SHA256SUMS line: {line}"))?;
+        if hash.len() != 64 || !hash.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(format!("bad toggle SHA256SUMS hash: {line}"));
+        }
+        let p = root.join(rel);
+        let actual = sha_file(&p).map_err(|e| format!("toggle manifest file {rel}: {e}"))?;
+        if actual != hash {
+            return Err(format!(
+                "toggle SHA-256 mismatch for {rel}: manifest={hash} actual={actual}"
+            ));
+        }
+        count += 1;
+    }
+    if count == 0 {
+        return Err("toggle SHA256SUMS has no entries".into());
+    }
+    let receipts_text = fs::read_to_string(root.join("receipts.json"))
+        .map_err(|e| format!("toggle receipts.json: {e}"))?;
+    let rj = parse_json(&receipts_text)?;
+    let dg = rj.get("digests").ok_or("toggle receipts missing digests")?;
+    let check_digest = |key: &str, rel: &str| -> Result<(), String> {
+        let claimed = dg
+            .get(key)
+            .and_then(|x| x.as_str())
+            .ok_or_else(|| format!("toggle receipts missing {key}"))?;
+        let actual = sha_file(&root.join(rel))?;
+        if claimed != actual {
+            return Err(format!("toggle receipt digest mismatch for {key} ({rel})"));
+        }
+        Ok(())
+    };
+    check_digest("full_toggle_scores_json_sha256", "toggle_scores.json")?;
+    check_digest("summary_json_sha256", "summary.json")?;
+    check_digest("probe_table_sha256", "probes.tsv")?;
+    let nl = dg
+        .get("netlist_sha256")
+        .ok_or("toggle receipts missing netlist_sha256")?;
+    if let J::Obj(kv) = nl {
+        if kv.is_empty() {
+            return Err("toggle receipts netlist_sha256 empty".into());
+        }
+        for (k, v) in kv {
+            let h = v.as_str().ok_or("toggle receipt netlist hash not string")?;
+            let rel = format!("netlists/armA_{}.net.json", k);
+            let actual = sha_file(&root.join(&rel))?;
+            if actual != h {
+                return Err(format!("toggle receipt netlist digest mismatch for {k}"));
+            }
+        }
+    } else {
+        return Err("toggle receipts netlist_sha256 not object".into());
+    }
+
+    let summary_text = fs::read_to_string(root.join("summary.json"))
+        .map_err(|e| format!("toggle summary.json: {e}"))?;
+    let sj = parse_json(&summary_text)?;
+    let protocol = sj.get("protocol").ok_or("toggle summary missing protocol")?;
+    if protocol.get("width_bits").and_then(|x| x.as_i64()) != Some(64)
+        || protocol.get("key_bits").and_then(|x| x.as_i64()) != Some(64)
+        || protocol.get("probe_count_per_seed").and_then(|x| x.as_i64()) != Some(1000)
+        || protocol.get("seed_count").and_then(|x| x.as_i64()) != Some(5)
+    {
+        return Err("toggle summary protocol mismatch".into());
+    }
+    let receipts_json = sj
+        .get("gate_receipts")
+        .and_then(|x| x.as_arr())
+        .ok_or("toggle summary missing gate_receipts")?;
+    if receipts_json.len() != 8 {
+        return Err("toggle summary gate_receipts length != 8".into());
+    }
+    for g in receipts_json {
+        let ok = g.get("revcheck_pass").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("max_diff_zero").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("garbage_bits_max").and_then(|x| x.as_i64()) == Some(0)
+            && g.get("landauer_floor_joules").and_then(|x| x.as_f64()) == Some(0.0)
+            && g.get("therm_garbage_bits").and_then(|x| x.as_i64()) == Some(0)
+            && g.get("therm_landauer_floor_joules").and_then(|x| x.as_f64()) == Some(0.0)
+            && g.get("therm_verdict_pass").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("prove_pass").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("prove_equiv_forward").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("prove_reversing_restores_every_wire").and_then(|x| x.as_bool()) == Some(true)
+            && g.get("c11_verify_pass").and_then(|x| x.as_bool()) == Some(true);
+        if !ok {
+            return Err("toggle summary contains a failed fail-closed gate receipt".into());
+        }
+    }
+    let l20 = sj.get("l20_report").ok_or("toggle summary missing l20_report")?;
+    let l20_arms = l20
+        .get("arms")
+        .and_then(|x| x.as_arr())
+        .ok_or("toggle l20_report missing arms")?;
+    if l20_arms.len() != 3 {
+        return Err("toggle l20_report arms length != 3".into());
+    }
+    for a in l20_arms {
+        let name = a.get("arm").and_then(|x| x.as_str()).ok_or("l20 arm name")?;
+        if !TOGGLE_ARMS.contains(&name) {
+            return Err(format!("toggle l20 unknown arm {name}"));
+        }
+        let st = a.get("t1_t3_status").and_then(|x| x.as_str()).ok_or("l20 status")?;
+        let geo = a.get("geometric_mean").ok_or("l20 missing geometric_mean")?;
+        if st == "defined" {
+            if !matches!(geo, J::Obj(_)) {
+                return Err("toggle l20 defined but geometric_mean not interval".into());
+            }
+        } else if st != "undefined" || !matches!(geo, J::Null) {
+            return Err("toggle l20 undefined but geometric_mean not null".into());
+        }
+        if a.get("zero_count_by_seed")
+            .and_then(|x| x.as_arr())
+            .map(|v| v.len())
+            != Some(5)
+        {
+            return Err("toggle l20 zero_count_by_seed length != 5".into());
+        }
+    }
+
+    let scores_text = fs::read_to_string(root.join("toggle_scores.json"))
+        .map_err(|e| format!("toggle_scores.json: {e}"))?;
+    let sc = parse_json(&scores_text)?;
+    let configs = sc
+        .get("configs")
+        .and_then(|x| x.as_arr())
+        .ok_or("toggle_scores missing configs")?;
+    if configs.len() != 3 * 8 * 5 {
+        return Err(format!("toggle config count {} != 120", configs.len()));
+    }
+    for c in configs {
+        let depth = c.get("depth").and_then(|x| x.as_i64()).ok_or("toggle cfg depth")? as usize;
+        let n_expected = 64 * depth;
+        if c.get("coordinate_count").and_then(|x| x.as_i64()) != Some(n_expected as i64) {
+            return Err("toggle cfg coordinate_count mismatch".into());
+        }
+        let top_count = ((n_expected + 99) / 100).max(1);
+        let bottom_count = n_expected / 2;
+        if c.get("top_count").and_then(|x| x.as_i64()) != Some(top_count as i64)
+            || c.get("bottom_count").and_then(|x| x.as_i64()) != Some(bottom_count as i64)
+        {
+            return Err("toggle cfg tier counts mismatch".into());
+        }
+        let entries = c
+            .get("entries")
+            .and_then(|x| x.as_arr())
+            .ok_or("toggle cfg missing entries")?;
+        if entries.len() != n_expected {
+            return Err(format!("toggle cfg entries {} != {n_expected}", entries.len()));
+        }
+        let mut prev = -1i64;
+        let mut zero_count = 0i64;
+        let mut top_sum = 0i64;
+        let mut bottom_sum = 0i64;
+        for (idx, e) in entries.iter().enumerate() {
+            let score = e.get("score").and_then(|x| x.as_i64()).ok_or("toggle entry score")?;
+            if score < 0 || score < prev {
+                return Err("toggle entries not sorted ascending / negative".into());
+            }
+            if e.get("rank").and_then(|x| x.as_i64()) != Some((idx + 1) as i64) {
+                return Err("toggle entry rank mismatch".into());
+            }
+            prev = score;
+            if score == 0 {
+                zero_count += 1;
+            }
+            if idx < bottom_count {
+                bottom_sum += score;
+            }
+            if idx >= n_expected - top_count {
+                top_sum += score;
+            }
+        }
+        if c.get("zero_count").and_then(|x| x.as_i64()) != Some(zero_count)
+            || c.get("top_sum").and_then(|x| x.as_i64()) != Some(top_sum)
+            || c.get("bottom_sum").and_then(|x| x.as_i64()) != Some(bottom_sum)
+        {
+            return Err("toggle cfg aggregate mismatch versus entries".into());
+        }
+        let status = c
+            .get("t1_t3_status")
+            .and_then(|x| x.as_str())
+            .ok_or("toggle cfg t1_t3_status")?;
+        let ratio = c.get("t1_t3").ok_or("toggle cfg missing t1_t3")?;
+        if bottom_sum == 0 {
+            if status != "undefined_t3_zero" || !matches!(ratio, J::Null) {
+                return Err("toggle cfg T3==0 not recorded as undefined".into());
+            }
+        } else if status != "defined" || !matches!(ratio, J::Obj(_)) {
+            return Err("toggle cfg T3>0 not recorded as defined interval".into());
+        }
+    }
+
+    // Cross-check compact summary seed rows against full score configs.
+    let by_arm_depth = sj
+        .get("by_arm_depth")
+        .and_then(|x| x.as_arr())
+        .ok_or("toggle summary missing by_arm_depth")?;
+    if by_arm_depth.len() != 24 {
+        return Err("toggle by_arm_depth length != 24".into());
+    }
+    for row in by_arm_depth {
+        let arm = row.get("arm").and_then(|x| x.as_str()).ok_or("agg arm")?;
+        let depth = row.get("depth").and_then(|x| x.as_i64()).ok_or("agg depth")?;
+        let seeds = row
+            .get("seeds")
+            .and_then(|x| x.as_arr())
+            .ok_or("agg missing seeds")?;
+        if seeds.len() != 5 {
+            return Err("agg seeds length != 5".into());
+        }
+        for sr in seeds {
+            let si = sr.get("seed_index").and_then(|x| x.as_i64()).ok_or("seed idx")?;
+            let z = sr.get("zero_count").and_then(|x| x.as_i64()).ok_or("seed zero_count")?;
+            let ts = sr.get("top_sum").and_then(|x| x.as_i64()).ok_or("seed top_sum")?;
+            let bs = sr.get("bottom_sum").and_then(|x| x.as_i64()).ok_or("seed bottom_sum")?;
+            let found = configs.iter().find(|c| {
+                c.get("arm").and_then(|x| x.as_str()) == Some(arm)
+                    && c.get("depth").and_then(|x| x.as_i64()) == Some(depth)
+                    && c.get("seed_index").and_then(|x| x.as_i64()) == Some(si)
+            });
+            let c = found.ok_or("summary seed missing matching score config")?;
+            if c.get("zero_count").and_then(|x| x.as_i64()) != Some(z)
+                || c.get("top_sum").and_then(|x| x.as_i64()) != Some(ts)
+                || c.get("bottom_sum").and_then(|x| x.as_i64()) != Some(bs)
+            {
+                return Err("summary seed row differs from score config".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<(), String> {
+    if out_dir.exists() {
+        fs::remove_dir_all(&out_dir).map_err(|e| format!("clean toggle out dir: {e}"))?;
+    }
+    fs::create_dir_all(&out_dir).map_err(|e| format!("mkdir toggle out: {e}"))?;
+    let out_dir = fs::canonicalize(&out_dir).map_err(|e| e.to_string())?;
+    let transcript = |s: &str| {
+        println!("{s}");
+    };
+
+    let happy = build_happy_network()?;
+    if !happy.affine_check(seed_theta(SEEDS[0]), DEPTHS[DEPTHS.len() - 1]) {
+        return Err("HaPPY GF(2) affine self-check failed in toggle sweep".into());
+    }
+    transcript(&format!(
+        "HAPPY_EXACT network_tensors=6 boundary_qubits={} bulk_qubits={} stabilizer_generators={} rank={} encoder_rank={} h_rank={} affine_ok=1 topology={}",
+        happy.boundary_pos.len(),
+        happy.bulk_pos.len(),
+        happy.gens.len(),
+        happy.n,
+        happy.encoder_rank,
+        happy.h_rank,
+        TOPOLOGY
+    ));
+
+    let probes = build_probes();
+    let probe_path = out_dir.join("probes.tsv");
+    write_probe_table(&probe_path, &probes)?;
+    let probes_sha = sha_file(&probe_path)?;
+
+    // Fail-closed: prove/verify every Arm A kernel before any toggle row.
+    let mut receipts = Vec::new();
+    for &depth in DEPTHS.iter() {
+        let (rec, _net) = gate_pipeline(&out_dir, depth, coyote, c11, &transcript)?;
+        receipts.push(rec);
+    }
+    transcript("FAIL_CLOSED Arm A revcheck/therm/rev_emit/prove/C11 all PASS before per-layer toggle rows");
+
+    let mut results: Vec<ToggleSeedResult> = Vec::new();
+    for &arm in TOGGLE_ARMS.iter() {
+        for &depth in DEPTHS.iter() {
+            for (si, &seed) in SEEDS.iter().enumerate() {
+                let theta = seed_theta(seed);
+                let coords = toggle_coordinates(arm, &happy, &probes[si], theta, depth);
+                let res = summarize_toggle(coords, arm, depth, si, seed, theta)?;
+                results.push(res);
+            }
+        }
+    }
+    let aggs = build_toggle_aggs(&results)?;
+    for agg in &aggs {
+        transcript(&format!(
+            "TOGGLE_DEPTH arm={} depth={} coords={} top_count={} bottom_count={} zero_count_total={} zero_fraction_gt_half_all_seeds={} defined_seeds={} t1_t3_status={}",
+            agg.arm,
+            agg.depth,
+            agg.coordinate_count,
+            agg.top_count,
+            agg.bottom_count,
+            agg.zero_count_total,
+            agg.zero_fraction_gt_half_all_seeds,
+            agg.defined_count,
+            if agg.geometric_mean.is_some() { "defined" } else { "undefined" }
+        ));
+    }
+
+    let scores_text = toggle_scores_json(&results);
+    let scores_path = out_dir.join("toggle_scores.json");
+    fs::write(&scores_path, &scores_text).map_err(|e| format!("write toggle_scores: {e}"))?;
+    let scores_sha = sha_file(&scores_path)?;
+
+    // Build summary.json
+    let mut summary = String::new();
+    summary.push_str("{\n");
+    summary.push_str("\"schema\":\"orbit-rev.fisher-per-layer-toggle-summary/1\",\n");
+    summary.push_str(&format!(
+        "\"protocol\":{{\"width_bits\":64,\"key_bits\":64,\"probe_count_per_seed\":1000,\"seed_count\":5,\"depths\":{:?},\"arms\":[\"armA_reversible\",\"armB_irreversible\",\"armC_happy_gf2\"],\"coordinates_per_depth\":\"64*L\",\"top_1pct_count_rule\":\"ceil(n/100), max 1\",\"bottom_half_count_rule\":\"n/2\"}},\n",
+        DEPTHS
+    ));
+    summary.push_str("\"method\":{\"forward_pass\":\"all L layers use the seed baseline theta\",\"perturbation\":\"exactly one key bit b in 0..63 toggled in exactly one layer l in 0..L-1\",\"score\":\"exact integer sum over 1000 probes of squared Hamming distance popcount(y1 xor y0)^2\",\"t1_t3\":\"T1 = mean of top ceil(n/100) scores, T3 = mean of bottom n/2 scores, outward-rounded 120-bit dyadic intervals; T3==0 records T1/T3 as undefined\",\"geometric_mean\":\"outward-rounded 120-bit interval fifth root of product of 5 seed T1/T3 intervals\"},\n");
+    summary.push_str(&format!(
+        "\"happy_checks\":{{\"topology\":\"{}\",\"tensors\":6,\"boundary_qubits\":{},\"bulk_qubits\":{},\"stabilizer_generators\":{},\"stabilizer_rank\":{},\"gf2_encoder_rank\":{},\"gf2_encoding_matrix_rank\":{},\"affine_check\":1}},\n",
+        TOPOLOGY,
+        happy.boundary_pos.len(),
+        happy.bulk_pos.len(),
+        happy.gens.len(),
+        happy.n,
+        happy.encoder_rank,
+        happy.h_rank,
+    ));
+    summary.push_str(&format!("\"gate_receipts\":{},\n", gate_receipts_json(&receipts)));
+    summary.push_str("\"by_arm_depth\":[\n");
+    for (ai, agg) in aggs.iter().enumerate() {
+        if ai > 0 {
+            summary.push_str(",\n");
+        }
+        summary.push_str(&format!(
+            "{{\"arm\":\"{}\",\"depth\":{},\"coordinate_count\":{},\"top_count\":{},\"bottom_count\":{},\"defined_seed_count\":{},\"unknown_seed_count\":{},\"zero_count_total\":{},\"zero_count_by_seed\":{:?},\"zero_fraction_gt_half_all_seeds\":{},\"zero_fraction_gt_half_any_seed\":{},\"t1_t3_status\":\"{}\",\"geometric_mean\":{},\"range_min\":{},\"range_max\":{},\"range\":{},\"seeds\":[",
+            agg.arm,
+            agg.depth,
+            agg.coordinate_count,
+            agg.top_count,
+            agg.bottom_count,
+            agg.defined_count,
+            SEEDS.len() - agg.defined_count,
+            agg.zero_count_total,
+            agg.zero_count_by_seed,
+            agg.zero_fraction_gt_half_all_seeds,
+            agg.zero_fraction_gt_half_any_seed,
+            if agg.geometric_mean.is_some() { "defined" } else { "undefined" },
+            opt_iv_json(&agg.geometric_mean),
+            match &agg.range {
+                Some(r) => Iv::point(r.lo.clone()).to_json_fields(),
+                None => "null".to_string(),
+            },
+            match &agg.range {
+                Some(r) => Iv::point(r.hi.clone()).to_json_fields(),
+                None => "null".to_string(),
+            },
+            opt_iv_json(&agg.range),
+        ));
+        let sel: Vec<&ToggleSeedResult> = results
+            .iter()
+            .filter(|r| r.arm == agg.arm && r.depth == agg.depth)
+            .collect();
+        for (si, r) in sel.iter().enumerate() {
+            if si > 0 {
+                summary.push(',');
+            }
+            summary.push_str(&toggle_seed_compact_json(r));
+        }
+        summary.push_str("]}");
+    }
+    summary.push_str("\n],\n");
+    summary.push_str("\"l20_report\":{\n");
+    summary.push_str("\"reference_nikolai_nedovodin\":{\"armA_reversible\":\"6.21\",\"armB_irreversible\":\"undefined with >50% zeros from L=8 onward\",\"armC_happy_gf2\":\"4.96\"},\n");
+    summary.push_str("\"arms\":[\n");
+    for (ai, &arm) in TOGGLE_ARMS.iter().enumerate() {
+        let agg = aggs
+            .iter()
+            .find(|a| a.arm == arm && a.depth == 20)
+            .ok_or("missing L=20 toggle aggregate")?;
+        if ai > 0 {
+            summary.push_str(",\n");
+        }
+        summary.push_str(&format!(
+            "{{\"arm\":\"{}\",\"depth\":20,\"coordinate_count\":{},\"top_count\":{},\"bottom_count\":{},\"defined_seed_count\":{},\"zero_count_total\":{},\"zero_count_by_seed\":{:?},\"zero_fraction_gt_half_all_seeds\":{},\"t1_t3_status\":\"{}\",\"geometric_mean\":{},\"range_min\":{},\"range_max\":{},\"range\":{}}}",
+            arm,
+            agg.coordinate_count,
+            agg.top_count,
+            agg.bottom_count,
+            agg.defined_count,
+            agg.zero_count_total,
+            agg.zero_count_by_seed,
+            agg.zero_fraction_gt_half_all_seeds,
+            if agg.geometric_mean.is_some() { "defined" } else { "undefined" },
+            opt_iv_json(&agg.geometric_mean),
+            match &agg.range {
+                Some(r) => Iv::point(r.lo.clone()).to_json_fields(),
+                None => "null".to_string(),
+            },
+            match &agg.range {
+                Some(r) => Iv::point(r.hi.clone()).to_json_fields(),
+                None => "null".to_string(),
+            },
+            opt_iv_json(&agg.range),
+        ));
+    }
+    summary.push_str("\n]},\n");
+    let coyote_sha = sha_file(Path::new(coyote))?;
+    let c11_sha = sha_file(Path::new(c11))?;
+    let c11_src_sha = sha_file(Path::new("tools/verify_proof.c")).unwrap_or_else(|_| "missing".into());
+    summary.push_str(&format!(
+        "\"digests\":{{\"coyote_apple_binary\":\"{}\",\"coyote_apple_binary_path\":\"{}\",\"c11_checker_binary\":\"{}\",\"c11_checker_source\":\"{}\",\"probe_table\":\"{}\",\"full_toggle_scores_json\":\"{}\",\"netlists\":{{",
+        coyote_sha,
+        json_escape(coyote),
+        c11_sha,
+        c11_src_sha,
+        probes_sha,
+        scores_sha,
+    ));
+    for (i, r) in receipts.iter().enumerate() {
+        if i > 0 {
+            summary.push_str(",");
+        }
+        summary.push_str(&format!("\"L{}\":\"{}\"", r.depth, r.netlist_sha256));
+    }
+    summary.push_str("}},\n");
+    summary.push_str("\"source_control\":{\"python\":0,\"llvm\":0,\"clang\":0,\"xcode\":0,\"mlx\":0,\"coreml\":0,\"mps\":0,\"accelerate\":0,\"external_scientific_or_solver_libraries\":0,\"note\":\"Rust tool sources and .cy files only; standalone C11 checker is a pinned prebuilt binary and tools/verify_proof.c source; no compiler lowering internals are copied into this repository\"}\n");
+    summary.push_str("}\n");
+    let summary_path = out_dir.join("summary.json");
+    fs::write(&summary_path, &summary).map_err(|e| format!("write toggle summary: {e}"))?;
+    let summary_sha = sha_file(&summary_path)?;
+
+    let receipts_json = format!(
+        "{{\"schema\":\"orbit-rev.fisher-per-layer-toggle-receipts/1\",\"digests\":{{\"coyote_apple_binary_sha256\":\"{}\",\"c11_checker_binary_sha256\":\"{}\",\"c11_checker_source_sha256\":\"{}\",\"probe_table_sha256\":\"{}\",\"full_toggle_scores_json_sha256\":\"{}\",\"summary_json_sha256\":\"{}\",\"netlist_sha256\":{{{}}}}},\"law\":\"SHA256SUMS pins every emitted source, netlist, log, probe table, toggle score JSON, summary JSON, receipts JSON and README; one-byte tamper of a netlist or toggle JSON must fail --verify-toggle-artifacts with non-zero exit\"}}\n",
+        coyote_sha,
+        c11_sha,
+        c11_src_sha,
+        probes_sha,
+        scores_sha,
+        summary_sha,
+        receipts
+            .iter()
+            .map(|r| format!("\"L{}\":\"{}\"", r.depth, r.netlist_sha256))
+            .collect::<Vec<_>>()
+            .join(","),
+    );
+    fs::write(out_dir.join("receipts.json"), receipts_json)
+        .map_err(|e| format!("write toggle receipts: {e}"))?;
+
+    let readme = "Per-layer key flip sweep (toggle_distance, local)\n\
+================================================\n\
+Width W=64 bits, key bits=64, 5 pinned seeds, 1000 probes/seed.\n\
+Depths L in [2, 3, 4, 6, 8, 12, 16, 20].\n\
+Unperturbed forward pass: all L layers use the seed baseline theta.\n\
+Perturbation: exactly one key bit b in 0..63 in exactly one layer l in 0..L-1.\n\
+Score per coordinate: exact integer sum over all 1000 probes of squared Hamming\n\
+distance popcount(y1 xor y0)^2.  Total coordinates per config: 64*L.\n\
+Sorted ascending: T1 = mean of top ceil(n/100) entries (min 1), T3 = mean of\n\
+bottom n/2 entries, using outward-rounded 120-bit dyadic intervals.\n\
+When T3 == 0, T1/T3 is recorded as undefined (no epsilon, no zero clamp), and\n\
+exact zero-entry counts are recorded per arm, depth, and seed.\n\
+L=20 report: 5-seed geometric mean and [min, max] range per arm, plus reference\n\
+Nikolai Nedovodin values (A 6.21, B undefined with >50% zeros from L=8 onward,\n\
+C 4.96).  Gate Arm A through revcheck --tol 0, zero garbage bits, prove, and\n\
+ tools/verify_proof_c11 before accepting any toggle row.\n\
+Negative control: --verify-toggle-artifacts checks SHA256SUMS and receipts; a\n\
+one-byte tamper of a netlist or toggle JSON exits non-zero.\n";
+    fs::write(out_dir.join("README.txt"), readme).map_err(|e| format!("write toggle README: {e}"))?;
+
+    let listed = write_file_hash_manifest(&out_dir)?;
+    for &arm in TOGGLE_ARMS.iter() {
+        let agg = aggs
+            .iter()
+            .find(|a| a.arm == arm && a.depth == 20)
+            .ok_or("missing L=20 aggregate for report")?;
+        match &agg.geometric_mean {
+            Some(g) => {
+                let r = agg.range.as_ref().unwrap();
+                println!(
+                    "TOGGLE_L20 arm={} status=defined geometric_mean_lo={} geometric_mean_hi={} range_min_lo={} range_max_hi={} zero_count_total={} zeros_gt_half_all_seeds={} reference={}",
+                    arm,
+                    g.lo.to_sci(Round::Down),
+                    g.hi.to_sci(Round::Up),
+                    r.lo.to_sci(Round::Down),
+                    r.hi.to_sci(Round::Up),
+                    agg.zero_count_total,
+                    agg.zero_fraction_gt_half_all_seeds,
+                    match arm {
+                        "armA_reversible" => "6.21",
+                        "armB_irreversible" => "undefined",
+                        _ => "4.96",
+                    }
+                );
+            }
+            None => {
+                println!(
+                    "TOGGLE_L20 arm={} status=undefined geometric_mean=undefined range=undefined zero_count_total={} zeros_gt_half_all_seeds={} reference={}",
+                    arm,
+                    agg.zero_count_total,
+                    agg.zero_fraction_gt_half_all_seeds,
+                    match arm {
+                        "armA_reversible" => "6.21",
+                        "armB_irreversible" => "undefined with >50% zeros from L=8 onward",
+                        _ => "4.96",
+                    }
+                );
+            }
+        }
+    }
+    println!(
+        "PASS per_layer_toggle artifacts={} files={} probes_sha256={} scores_sha256={} summary_sha256={}",
+        out_dir.display(),
+        listed.len() + 1,
+        probes_sha,
+        scores_sha,
+        summary_sha
+    );
+    Ok(())
+}
+
 fn main() {
     if let Err(e) = real_main() {
         eprintln!("FISHER_EXPERIMENT FAIL: {e}");
@@ -1635,7 +2525,11 @@ fn main() {
 fn real_main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut mode_verify: Option<PathBuf> = None;
+    let mut mode_verify_toggle: Option<PathBuf> = None;
     let mut out_dir = PathBuf::from("artifacts/fisher_bijection_vs_degeneracy");
+    let mut toggle_out = PathBuf::from("artifacts/per_layer_toggle_check");
+    let mut toggle_only = false;
+    let mut original_only = false;
     let mut coyote = std::env::var("COYOTE").unwrap_or_else(|_| {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
         format!("{home}/coyote-apple/target/release/coyote-apple")
@@ -1648,9 +2542,24 @@ fn real_main() -> Result<(), String> {
                 i += 1;
                 mode_verify = Some(PathBuf::from(args.get(i).ok_or("missing verify dir")?));
             }
+            "--verify-toggle-artifacts" => {
+                i += 1;
+                mode_verify_toggle =
+                    Some(PathBuf::from(args.get(i).ok_or("missing verify toggle dir")?));
+            }
             "--out" => {
                 i += 1;
                 out_dir = PathBuf::from(args.get(i).ok_or("missing out dir")?);
+            }
+            "--toggle-out" => {
+                i += 1;
+                toggle_out = PathBuf::from(args.get(i).ok_or("missing toggle out dir")?);
+            }
+            "--toggle-only" => {
+                toggle_only = true;
+            }
+            "--original-only" => {
+                original_only = true;
             }
             "--coyote" => {
                 i += 1;
@@ -1667,11 +2576,17 @@ fn real_main() -> Result<(), String> {
     if let Some(dir) = mode_verify {
         return verify_artifacts(&dir);
     }
+    if let Some(dir) = mode_verify_toggle {
+        return verify_toggle_artifacts(&dir);
+    }
     if !Path::new(&coyote).exists() {
         return Err(format!("coyote binary not found: {coyote}"));
     }
     if !Path::new(&c11).exists() {
         return Err(format!("C11 checker binary not found: {c11}"));
+    }
+    if toggle_only {
+        return run_toggle_experiment(toggle_out, &coyote, &c11);
     }
     if out_dir.exists() {
         fs::remove_dir_all(&out_dir).map_err(|e| format!("clean out dir: {e}"))?;
@@ -2231,5 +3146,8 @@ fn real_main() -> Result<(), String> {
         full_sha,
         summary_sha
     );
+    if !original_only {
+        run_toggle_experiment(toggle_out, &coyote, &c11)?;
+    }
     Ok(())
 }

@@ -1,0 +1,11 @@
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/per_layer_toggle_check/sources/armA_L3.cy · function fisher_stack
+  netlist 4453 gates · 1152 wires · 128 input bits
+  miter 7357 vars · 26196 clauses
+  solver: cutpoints 7 · 8258 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (9027 lemmas, 716040 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 4453 gates are involutions, reverse restores all 1152 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:

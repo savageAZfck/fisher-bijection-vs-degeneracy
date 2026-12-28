@@ -1,0 +1,4 @@
+STDOUT:
+{"claim":{"gate_measured":true,"held":true,"measured":{"garbage_bits":0,"gates":2990,"landauer_floor_joules":0.0},"note":"no @budget declared"},"file":"/Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/per_layer_toggle_check/sources/armA_L2.cy","mode":"therm","verdict":"pass"}
+
+STDERR:

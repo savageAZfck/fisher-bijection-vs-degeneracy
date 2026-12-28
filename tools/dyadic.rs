@@ -351,6 +351,42 @@ impl Big {
         r.norm();
         (q, r)
     }
+    fn pow_u32(&self, mut k: u32) -> Big {
+        let mut result = Big::one();
+        let mut base = self.clone();
+        while k > 0 {
+            if k & 1 == 1 {
+                result = result.mul(&base);
+            }
+            k >>= 1;
+            if k > 0 {
+                base = base.mul(&base);
+            }
+        }
+        result
+    }
+    // Floor of the k-th root of a nonnegative Big, exact integer arithmetic.
+    fn nth_root_floor(&self, k: u32) -> Big {
+        assert!(k > 0, "nth root order must be positive");
+        assert!(!self.neg, "nth root of negative Big");
+        if self.is_zero() {
+            return Big::zero();
+        }
+        let bl = self.bit_len();
+        let root_bits = (bl + k - 1) / k;
+        let one = Big::one();
+        let mut lo = Big::zero();
+        let mut hi = one.shl(root_bits + 1);
+        while lo.add(&one).cmp_signed(&hi) == Ordering::Less {
+            let mid = lo.add(&hi).shr(1);
+            if mid.pow_u32(k).cmp_signed(self) != Ordering::Greater {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    }
     pub fn divmod_u32_abs(&self, d: u32) -> (Big, u32) {
         assert!(d != 0);
         let mut q = vec![0u32; self.limbs.len()];
@@ -883,6 +919,37 @@ pub fn sqrt_int(n: u64) -> Iv {
     } else {
         Dyadic::from_big(x.add(&Big::one()), -(k as i32)).round(Round::Up)
     };
+    Iv::new(lo, hi)
+}
+
+fn dyadic_nth_root_endpoint(d: &Dyadic, k: u32, up: bool) -> Dyadic {
+    assert!(d.signum() > 0, "nth root of non-positive Dyadic");
+    let need = if d.exp < 0 {
+        (((-d.exp) as u32) + k - 1) / k
+    } else {
+        0
+    };
+    let kk = PREC + need + 8;
+    let shift = d.exp as i64 + (k as i64) * (kk as i64);
+    assert!(shift >= 0, "internal scaling error in nth root");
+    let n = d.m.shl(shift as u32);
+    let q = n.nth_root_floor(k);
+    let q_final = if up && q.pow_u32(k).cmp_signed(&n) != Ordering::Equal {
+        q.add(&Big::one())
+    } else {
+        q
+    };
+    let signed = if d.is_neg() { q_final.neg() } else { q_final };
+    let r = if up { Round::Up } else { Round::Down };
+    Dyadic::from_big(signed, -(kk as i32)).round(r)
+}
+
+// Outward-rounded k-th root of a strictly positive interval.
+pub fn nth_root_interval(x: &Iv, k: u32) -> Iv {
+    assert!(k > 0);
+    assert!(x.lo.signum() > 0, "nth root of interval whose lower endpoint <= 0");
+    let lo = dyadic_nth_root_endpoint(&x.lo, k, false);
+    let hi = dyadic_nth_root_endpoint(&x.hi, k, true);
     Iv::new(lo, hi)
 }
 
