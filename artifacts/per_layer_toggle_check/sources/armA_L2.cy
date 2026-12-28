@@ -1,12 +1,12 @@
-// Generated deterministic Arm A reversible stack (W=64, P=64).
-// Each layer couples the 64-bit state to rotated theta keys with
+// Generated deterministic per-layer-keyed Arm A reversible stack (W=64, keys=2*64).
+// Each layer uses its own 64-bit theta_l key argument (64*L key bits total) with
 // NOT/CNOT/Toffoli-lowered XOR and modular add operations.
-rev host fn fisher_stack(st: i64, theta: i64) -> i64 {
+rev host fn fisher_stack(st: i64, theta_0: i64, theta_1: i64) -> i64 {
     var v = st;
-    v ^= rotl(theta, 8);
-    v += rotl(theta, 14);
-    v ^= rotl(theta, 15);
-    v += rotl(theta, 25);
+    v ^= rotl(theta_0, 8);
+    v += rotl(theta_0, 14);
+    v ^= rotl(theta_1, 15);
+    v += rotl(theta_1, 25);
     return v;
 }
 

@@ -807,6 +807,7 @@ struct Netlist {
     gates: Vec<Gate>,
     st_wire: usize,
     theta_wire: usize,
+    layer_key_wires: Vec<usize>,
     out_wire: usize,
     coyote_gate_count: i64,
     netlist_sha_reported: String,
@@ -844,6 +845,7 @@ fn parse_netlist(text: &str) -> Result<Netlist, String> {
     let wires = f.get("wires").and_then(|x| x.as_i64()).ok_or("missing wires")? as usize;
     let mut st_wire = None;
     let mut theta_wire = None;
+    let mut named_theta: Vec<(usize, usize)> = Vec::new();
     for inp in f.get("inputs").and_then(|x| x.as_arr()).ok_or("missing inputs")? {
         let name = inp.get("name").and_then(|x| x.as_str()).ok_or("input name")?;
         let w = inp.get("wire").and_then(|x| x.as_i64()).ok_or("input wire")? as usize;
@@ -851,8 +853,20 @@ fn parse_netlist(text: &str) -> Result<Netlist, String> {
             st_wire = Some(w);
         } else if name == "theta" {
             theta_wire = Some(w);
+        } else if let Some(rest) = name.strip_prefix("theta_") {
+            let idx: usize = rest
+                .parse()
+                .map_err(|_| format!("bad per-layer theta input name {name}"))?;
+            named_theta.push((idx, w));
         }
     }
+    named_theta.sort_by_key(|x| x.0);
+    for (pos, (idx, _)) in named_theta.iter().enumerate() {
+        if *idx != pos {
+            return Err(format!("non-contiguous per-layer theta index {idx} at {pos}"));
+        }
+    }
+    let layer_key_wires: Vec<usize> = named_theta.iter().map(|x| x.1).collect();
     let out_wire = f
         .get("outputs")
         .and_then(|x| x.as_arr())
@@ -861,7 +875,11 @@ fn parse_netlist(text: &str) -> Result<Netlist, String> {
         .and_then(|x| x.as_i64())
         .ok_or("missing output wire")? as usize;
     let st_wire = st_wire.ok_or("missing st input")?;
-    let theta_wire = theta_wire.ok_or("missing theta input")?;
+    let theta_wire = match theta_wire {
+        Some(w) => w,
+        None if !layer_key_wires.is_empty() => layer_key_wires[0],
+        None => return Err("missing theta input".into()),
+    };
     let gates_json = f.get("gates_ir").and_then(|x| x.as_arr()).ok_or("missing gates_ir")?;
     let mut gates = Vec::with_capacity(gates_json.len());
     for g in gates_json {
@@ -901,6 +919,7 @@ fn parse_netlist(text: &str) -> Result<Netlist, String> {
         gates,
         st_wire,
         theta_wire,
+        layer_key_wires,
         out_wire,
         coyote_gate_count,
         netlist_sha_reported,
@@ -1206,6 +1225,7 @@ struct GateReceipt {
     prove_pass: bool,
     prove_equiv_forward: bool,
     prove_reversing: bool,
+    proof_path: String,
     proof_sha256: String,
     c11_pass: bool,
     c11_log: String,
@@ -1242,6 +1262,29 @@ fn gen_arm_a_source(depth: usize) -> String {
         let (ra, rb) = rot_schedule(l);
         s.push_str(&format!("    v ^= rotl(theta, {});\n", ra));
         s.push_str(&format!("    v += rotl(theta, {});\n", rb));
+    }
+    s.push_str("    return v;\n}\n\n");
+    s.push_str("host fn main() -> i64 {\n    return 0;\n}\n");
+    s
+}
+
+fn gen_arm_a_per_layer_source(depth: usize) -> String {
+    let mut s = String::new();
+    s.push_str(&format!(
+        "// Generated deterministic per-layer-keyed Arm A reversible stack (W=64, keys={depth}*64).\n"
+    ));
+    s.push_str("// Each layer uses its own 64-bit theta_l key argument (64*L key bits total) with\n");
+    s.push_str("// NOT/CNOT/Toffoli-lowered XOR and modular add operations.\n");
+    s.push_str("rev host fn fisher_stack(st: i64");
+    for l in 0..depth {
+        s.push_str(&format!(", theta_{l}: i64"));
+    }
+    s.push_str(") -> i64 {\n");
+    s.push_str("    var v = st;\n");
+    for l in 0..depth {
+        let (ra, rb) = rot_schedule(l);
+        s.push_str(&format!("    v ^= rotl(theta_{l}, {ra});\n"));
+        s.push_str(&format!("    v += rotl(theta_{l}, {rb});\n"));
     }
     s.push_str("    return v;\n}\n\n");
     s.push_str("host fn main() -> i64 {\n    return 0;\n}\n");
@@ -1433,6 +1476,200 @@ where
         prove_pass,
         prove_equiv_forward,
         prove_reversing,
+        proof_path: proof_path.to_string_lossy().to_string(),
+        proof_sha256: proof_sha,
+        c11_pass,
+        revcheck_log,
+        therm_log,
+        prove_log,
+        c11_log,
+    };
+    Ok((receipt, net))
+}
+
+fn gate_pipeline_per_layer<F>(
+    out_dir: &Path,
+    depth: usize,
+    coyote: &str,
+    c11: &str,
+    progress: &F,
+) -> Result<(GateReceipt, Netlist), String>
+where
+    F: Fn(&str),
+{
+    let src_dir = out_dir.join("sources");
+    let net_dir = out_dir.join("netlists");
+    let log_dir = out_dir.join("logs");
+    let proof_dir = out_dir.join("proofs");
+    fs::create_dir_all(&src_dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&net_dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&log_dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&proof_dir).map_err(|e| e.to_string())?;
+    let src_path = src_dir.join(format!("armA_L{depth}.cy"));
+    let src = gen_arm_a_per_layer_source(depth);
+    fs::write(&src_path, &src).map_err(|e| format!("write per-layer source: {e}"))?;
+    let src_sha = sha_file(&src_path)?;
+    let src_str = src_path.to_string_lossy().to_string();
+
+    // check
+    let (ok, so, se) = run_cmd(coyote, &["check".into(), src_str.clone()])?;
+    let check_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.check.log")), &check_log)?;
+    if !ok {
+        return Err(format!("Arm A per-layer L={depth} coyote check failed: {check_log}"));
+    }
+
+    // revcheck --tol 0
+    let (ok, so, se) = run_cmd(
+        coyote,
+        &["revcheck".into(), src_str.clone(), "--tol".into(), "0".into()],
+    )?;
+    let revcheck_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.revcheck.log")), &revcheck_log)?;
+    let revcheck_pass = ok && so.contains("✓ pass — inv∘f = id on every rev pair");
+    let max_diff_zero = so.contains("max|Δ| 0.000000");
+    if !revcheck_pass || !max_diff_zero {
+        return Err(format!(
+            "Arm A per-layer L={depth} revcheck --tol 0 failed: {revcheck_log}"
+        ));
+    }
+
+    // rev_emit --json
+    let (ok, so, se) = run_cmd(
+        coyote,
+        &["rev_emit".into(), src_str.clone(), "--json".into()],
+    )?;
+    let emit_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.rev_emit.log")), &emit_log)?;
+    if !ok {
+        return Err(format!("Arm A per-layer L={depth} rev_emit failed: {emit_log}"));
+    }
+    let net_path = net_dir.join(format!("armA_L{depth}.net.json"));
+    fs::write(&net_path, &so).map_err(|e| format!("write per-layer netlist: {e}"))?;
+    let netlist_sha = sha_file(&net_path)?;
+    let net = parse_netlist(&so)
+        .map_err(|e| format!("Arm A per-layer L={depth} netlist parse: {e}"))?;
+    if net.layer_key_wires.len() != depth {
+        return Err(format!(
+            "Arm A per-layer L={depth} key input count {} != {depth}",
+            net.layer_key_wires.len()
+        ));
+    }
+    let net_json = parse_json(&so)?;
+    let f0 = net_json
+        .get("functions")
+        .and_then(|x| x.as_arr())
+        .and_then(|a| a.first())
+        .ok_or("missing function in per-layer net json")?;
+    let gc = f0.get("gate_counts").ok_or("missing gate_counts")?;
+    let cnot = gc.get("cnot").and_then(|x| x.as_i64()).unwrap_or(-1);
+    let toffoli = gc.get("toffoli").and_then(|x| x.as_i64()).unwrap_or(-1);
+    let not = gc.get("not").and_then(|x| x.as_i64()).unwrap_or(-1);
+    let bits = net_json.get("bits").and_then(|x| x.as_i64()).unwrap_or(-1);
+    let garbage_bits_max = net.garbage_bits_max;
+    let landauer_floor_joules = net.landauer;
+    if bits != 64 || garbage_bits_max != 0 || landauer_floor_joules != 0.0 {
+        return Err(format!("Arm A per-layer L={depth} width/erasure gate failed"));
+    }
+
+    // therm --json
+    let (ok, so, se) = run_cmd(coyote, &["therm".into(), src_str.clone(), "--json".into()])?;
+    let therm_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.therm.log")), &therm_log)?;
+    let tj = parse_json(&so).map_err(|e| format!("per-layer therm JSON L={depth}: {e} ({so})"))?;
+    let measured = tj
+        .get("claim")
+        .and_then(|c| c.get("measured"))
+        .ok_or("per-layer therm missing measured")?;
+    let therm_garbage = measured.get("garbage_bits").and_then(|x| x.as_i64()).unwrap_or(-1);
+    let therm_landauer = measured
+        .get("landauer_floor_joules")
+        .and_then(|x| x.as_f64())
+        .unwrap_or(-1.0);
+    let therm_verdict_pass = ok && tj.get("verdict").and_then(|x| x.as_str()) == Some("pass");
+    if !therm_verdict_pass || therm_garbage != 0 || therm_landauer != 0.0 {
+        return Err(format!("Arm A per-layer L={depth} therm gate failed: {therm_log}"));
+    }
+
+    // prove per-layer-keyed Arm A function + C11 verification
+    let proof_path = proof_dir.join(format!("armA_L{depth}.proof.json"));
+    let proof_str = proof_path.to_string_lossy().to_string();
+    let (ok, so, se) = run_cmd(
+        coyote,
+        &[
+            "prove".into(),
+            src_str.clone(),
+            "--fn".into(),
+            "fisher_stack".into(),
+            "-o".into(),
+            proof_str.clone(),
+        ],
+    )?;
+    let prove_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.prove.log")), &prove_log)?;
+    let prove_pass = ok
+        && so.contains("machine-checked for all inputs")
+        && so.contains("theorem equiv_forward")
+        && so.contains("theorem reversing_restores_every_wire");
+    let prove_equiv_forward = so.contains("theorem equiv_forward");
+    let prove_reversing = so.contains("theorem reversing_restores_every_wire");
+    if !prove_pass {
+        return Err(format!("Arm A per-layer L={depth} prove failed: {prove_log}"));
+    }
+    let proof_sha = sha_file(&proof_path)?;
+    let (ok, so, se) = run_cmd(c11, &[proof_str.clone()])?;
+    let c11_log = format!("STDOUT:\n{so}\nSTDERR:\n{se}");
+    write_log(&log_dir.join(format!("armA_L{depth}.verify_proof.log")), &c11_log)?;
+    let c11_pass = ok
+        && so.contains("PASS verify_proof")
+        && so.contains("gate")
+        && so.contains("valid involutions");
+    if !c11_pass {
+        return Err(format!(
+            "Arm A per-layer L={depth} standalone C11 proof check failed: {c11_log}"
+        ));
+    }
+    progress(&format!(
+        "Arm A per-layer-keyed gate PASS L={depth} keys={depth} gates={} cnot={} toffoli={} not={} revcheck tol0 max_diff=0 garbage=0 landauer=0 prove=PASS c11=PASS proof_sha256={}",
+        net.coyote_gate_count, cnot, toffoli, not, proof_sha
+    ));
+
+    let receipt = GateReceipt {
+        depth,
+        source_path: src_path
+            .strip_prefix(out_dir)
+            .unwrap_or(&src_path)
+            .to_string_lossy()
+            .to_string(),
+        source_sha256: src_sha,
+        netlist_path: net_path
+            .strip_prefix(out_dir)
+            .unwrap_or(&net_path)
+            .to_string_lossy()
+            .to_string(),
+        netlist_sha256: netlist_sha,
+        coyote_netlist_sha256: net.netlist_sha_reported.clone(),
+        gates: net.coyote_gate_count,
+        cnot,
+        toffoli,
+        not,
+        wires: net.wires,
+        bits,
+        garbage_bits_max,
+        landauer_floor_joules,
+        revcheck_pass,
+        max_diff_zero,
+        therm_garbage_bits: therm_garbage,
+        therm_landauer,
+        therm_verdict_pass,
+        prove_pass,
+        prove_equiv_forward,
+        prove_reversing,
+        proof_path: proof_path
+            .strip_prefix(out_dir)
+            .unwrap_or(&proof_path)
+            .to_string_lossy()
+            .to_string(),
         proof_sha256: proof_sha,
         c11_pass,
         revcheck_log,
@@ -1703,6 +1940,122 @@ struct ToggleSeedResult {
     entries: Vec<ToggleCoord>,
 }
 
+// Evaluate the lowered per-layer-keyed Arm A netlist for all 64*L coordinates
+// in one bit-sliced pass per probe. Column 0 is the unperturbed forward pass;
+// column 1 + l*64 + b is the pass with key bit b of layer key theta_l flipped.
+fn toggle_coordinates_layered_netlist(
+    net: &Netlist,
+    probes: &[u64],
+    theta: u64,
+    depth: usize,
+) -> Result<Vec<ToggleCoord>, String> {
+    if net.layer_key_wires.len() != depth {
+        return Err(format!(
+            "per-layer netlist has {} key wires, expected {depth}",
+            net.layer_key_wires.len()
+        ));
+    }
+    let n_coords = 64 * depth;
+    let total_bits = 1 + n_coords;
+    let limbs = (total_bits + 63) / 64;
+    let mut scores = vec![0u64; n_coords];
+    let mut wires = vec![0u64; net.wires * limbs];
+    let mut d = vec![0u16; n_coords];
+    for &x in probes {
+        wires.fill(0);
+        d.fill(0);
+        // State input bits: baseline and all perturbation columns carry x.
+        for b in 0..64 {
+            if (x >> b) & 1 != 0 {
+                let base = (net.st_wire + b) * limbs;
+                for k in 0..limbs {
+                    wires[base + k] = u64::MAX;
+                }
+            }
+        }
+        // Per-layer key inputs: theta_l bit b has baseline value from theta,
+        // and is inverted only in its coordinate column (1 + l*64 + b).
+        for l in 0..depth {
+            let kw = net.layer_key_wires[l];
+            for b in 0..64usize {
+                let base_bit = ((theta >> b) & 1) != 0;
+                let col = 1 + l * 64 + b;
+                let wbase = (kw + b) * limbs;
+                if base_bit {
+                    for k in 0..limbs {
+                        wires[wbase + k] = u64::MAX;
+                    }
+                    wires[wbase + col / 64] &= !(1u64 << (col % 64));
+                } else {
+                    wires[wbase + col / 64] |= 1u64 << (col % 64);
+                }
+            }
+        }
+        for g in &net.gates {
+            match *g {
+                Gate::Not(t) => {
+                    let tb = t * limbs;
+                    for k in 0..limbs {
+                        wires[tb + k] = !wires[tb + k];
+                    }
+                }
+                Gate::Cnot(c, t) => {
+                    let cb = c * limbs;
+                    let tb = t * limbs;
+                    for k in 0..limbs {
+                        wires[tb + k] ^= wires[cb + k];
+                    }
+                }
+                Gate::Toffoli(a, b, t) => {
+                    let ab = a * limbs;
+                    let bb = b * limbs;
+                    let tb = t * limbs;
+                    for k in 0..limbs {
+                        wires[tb + k] ^= wires[ab + k] & wires[bb + k];
+                    }
+                }
+            }
+        }
+        let mut y0 = 0u64;
+        for b in 0..64 {
+            let wb = (net.out_wire + b) * limbs;
+            let base = (wires[wb] & 1) != 0;
+            if base {
+                y0 |= 1u64 << b;
+            }
+            for c in 0..n_coords {
+                let pos = c + 1;
+                let bit = ((wires[wb + pos / 64] >> (pos % 64)) & 1) != 0;
+                if bit != base {
+                    d[c] += 1;
+                }
+            }
+        }
+        let expected = eval_a(x, theta, depth);
+        if y0 != expected {
+            return Err(format!(
+                "per-layer-keyed Arm A netlist baseline mismatch depth {depth}: {:016x} vs {:016x}",
+                y0, expected
+            ));
+        }
+        for c in 0..n_coords {
+            let dd = d[c] as u64;
+            scores[c] += dd * dd;
+        }
+    }
+    let mut out = Vec::with_capacity(n_coords);
+    for l in 0..depth {
+        for b in 0..64u32 {
+            out.push(ToggleCoord {
+                layer: l,
+                bit: b,
+                score: scores[l * 64 + b as usize],
+            });
+        }
+    }
+    Ok(out)
+}
+
 fn toggle_coordinates(
     arm: &'static str,
     happy: &HappyNetwork,
@@ -1885,7 +2238,7 @@ fn gate_receipts_json(receipts: &[GateReceipt]) -> String {
             s.push_str(",\n");
         }
         s.push_str(&format!(
-            "{{\"depth\":{},\"source\":\"{}\",\"source_sha256\":\"{}\",\"netlist\":\"{}\",\"netlist_sha256\":\"{}\",\"coyote_netlist_sha256\":\"{}\",\"wires\":{},\"bits\":{},\"gates\":{},\"cnot\":{},\"toffoli\":{},\"not\":{},\"revcheck_pass\":{},\"max_diff_zero\":{},\"garbage_bits_max\":{},\"landauer_floor_joules\":{},\"therm_garbage_bits\":{},\"therm_landauer_floor_joules\":{},\"therm_verdict_pass\":{},\"prove_pass\":{},\"prove_equiv_forward\":{},\"prove_reversing_restores_every_wire\":{},\"proof_sha256\":\"{}\",\"c11_verify_pass\":{}}}",
+            "{{\"depth\":{},\"source\":\"{}\",\"source_sha256\":\"{}\",\"netlist\":\"{}\",\"netlist_sha256\":\"{}\",\"coyote_netlist_sha256\":\"{}\",\"wires\":{},\"bits\":{},\"gates\":{},\"cnot\":{},\"toffoli\":{},\"not\":{},\"revcheck_pass\":{},\"max_diff_zero\":{},\"garbage_bits_max\":{},\"landauer_floor_joules\":{},\"therm_garbage_bits\":{},\"therm_landauer_floor_joules\":{},\"therm_verdict_pass\":{},\"prove_pass\":{},\"prove_equiv_forward\":{},\"prove_reversing_restores_every_wire\":{},\"proof_path\":\"{}\",\"proof_sha256\":\"{}\",\"c11_verify_pass\":{}}}",
             r.depth,
             r.source_path,
             r.source_sha256,
@@ -1908,6 +2261,7 @@ fn gate_receipts_json(receipts: &[GateReceipt]) -> String {
             r.prove_pass,
             r.prove_equiv_forward,
             r.prove_reversing,
+            r.proof_path,
             r.proof_sha256,
             r.c11_pass,
         ));
@@ -1915,6 +2269,14 @@ fn gate_receipts_json(receipts: &[GateReceipt]) -> String {
     s.push_str("\n]");
     s
 }
+
+const REFERENCE_COMMIT: &str = "1a846d0";
+const REFERENCE_TOGGLE_SCORES_SHA256: &str =
+    "4548de26e7a35674221d50a00c4d885056a135259404ca69b96525a07c2aa829";
+const REFERENCE_ARM_A_L20_GEO_LO: &str = "6.1952980487759742e0";
+const REFERENCE_ARM_A_L20_GEO_HI: &str = "6.1952980487759743e0";
+const REFERENCE_ARM_A_L20_RANGE_LO: &str = "5.8690145894313320e0";
+const REFERENCE_ARM_A_L20_RANGE_HI: &str = "6.5910781506761944e0";
 
 struct ToggleAgg {
     arm: &'static str,
@@ -2037,6 +2399,12 @@ fn verify_toggle_artifacts(root: &Path) -> Result<(), String> {
     check_digest("full_toggle_scores_json_sha256", "toggle_scores.json")?;
     check_digest("summary_json_sha256", "summary.json")?;
     check_digest("probe_table_sha256", "probes.tsv")?;
+    let scores_actual = sha_file(&root.join("toggle_scores.json"))?;
+    if scores_actual != REFERENCE_TOGGLE_SCORES_SHA256 {
+        return Err(format!(
+            "toggle_scores.json differs from reference commit {REFERENCE_COMMIT}: {scores_actual} != {REFERENCE_TOGGLE_SCORES_SHA256}"
+        ));
+    }
     let nl = dg
         .get("netlist_sha256")
         .ok_or("toggle receipts missing netlist_sha256")?;
@@ -2055,6 +2423,24 @@ fn verify_toggle_artifacts(root: &Path) -> Result<(), String> {
     } else {
         return Err("toggle receipts netlist_sha256 not object".into());
     }
+    let proofs = dg
+        .get("proof_sha256")
+        .ok_or("toggle receipts missing proof_sha256")?;
+    if let J::Obj(kv) = proofs {
+        if kv.is_empty() {
+            return Err("toggle receipts proof_sha256 empty".into());
+        }
+        for (k, v) in kv {
+            let h = v.as_str().ok_or("toggle receipt proof hash not string")?;
+            let rel = format!("proofs/armA_{k}.proof.json");
+            let actual = sha_file(&root.join(&rel))?;
+            if actual != h {
+                return Err(format!("toggle receipt proof digest mismatch for {k}"));
+            }
+        }
+    } else {
+        return Err("toggle receipts proof_sha256 not object".into());
+    }
 
     let summary_text = fs::read_to_string(root.join("summary.json"))
         .map_err(|e| format!("toggle summary.json: {e}"))?;
@@ -2066,6 +2452,14 @@ fn verify_toggle_artifacts(root: &Path) -> Result<(), String> {
         || protocol.get("seed_count").and_then(|x| x.as_i64()) != Some(5)
     {
         return Err("toggle summary protocol mismatch".into());
+    }
+    let reference = sj.get("reference").ok_or("toggle summary missing reference")?;
+    if reference.get("commit").and_then(|x| x.as_str()) != Some(REFERENCE_COMMIT)
+        || reference.get("toggle_scores_sha256").and_then(|x| x.as_str())
+            != Some(REFERENCE_TOGGLE_SCORES_SHA256)
+        || reference.get("byte_exact_match").and_then(|x| x.as_bool()) != Some(true)
+    {
+        return Err("toggle summary reference assertion mismatch".into());
     }
     let receipts_json = sj
         .get("gate_receipts")
@@ -2088,6 +2482,20 @@ fn verify_toggle_artifacts(root: &Path) -> Result<(), String> {
             && g.get("c11_verify_pass").and_then(|x| x.as_bool()) == Some(true);
         if !ok {
             return Err("toggle summary contains a failed fail-closed gate receipt".into());
+        }
+        let proof_rel = g
+            .get("proof_path")
+            .and_then(|x| x.as_str())
+            .ok_or("toggle gate receipt missing proof_path")?;
+        let proof_claim = g
+            .get("proof_sha256")
+            .and_then(|x| x.as_str())
+            .ok_or("toggle gate receipt missing proof_sha256")?;
+        let proof_actual = sha_file(&root.join(proof_rel))?;
+        if proof_actual != proof_claim {
+            return Err(format!(
+                "toggle gate receipt proof digest mismatch for {proof_rel}"
+            ));
         }
     }
     let l20 = sj.get("l20_report").ok_or("toggle summary missing l20_report")?;
@@ -2264,26 +2672,64 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
     write_probe_table(&probe_path, &probes)?;
     let probes_sha = sha_file(&probe_path)?;
 
-    // Fail-closed: prove/verify every Arm A kernel before any toggle row.
+    // Fail-closed: gate and prove every per-layer-keyed Arm A .cy source before any toggle row.
     let mut receipts = Vec::new();
+    let mut nets: Vec<(usize, Netlist)> = Vec::new();
     for &depth in DEPTHS.iter() {
-        let (rec, _net) = gate_pipeline(&out_dir, depth, coyote, c11, &transcript)?;
+        let (rec, net) = gate_pipeline_per_layer(&out_dir, depth, coyote, c11, &transcript)?;
         receipts.push(rec);
+        nets.push((depth, net));
     }
-    transcript("FAIL_CLOSED Arm A revcheck/therm/rev_emit/prove/C11 all PASS before per-layer toggle rows");
+    transcript("FAIL_CLOSED Arm A per-layer-keyed revcheck/therm/rev_emit/prove/C11 all PASS before per-layer toggle rows");
 
     let mut results: Vec<ToggleSeedResult> = Vec::new();
     for &arm in TOGGLE_ARMS.iter() {
         for &depth in DEPTHS.iter() {
+            let net = nets
+                .iter()
+                .find(|(d, _)| *d == depth)
+                .map(|(_, n)| n)
+                .ok_or("missing per-layer-keyed Arm A netlist for depth")?;
             for (si, &seed) in SEEDS.iter().enumerate() {
                 let theta = seed_theta(seed);
-                let coords = toggle_coordinates(arm, &happy, &probes[si], theta, depth);
+                let coords = if arm == "armA_reversible" {
+                    toggle_coordinates_layered_netlist(net, &probes[si], theta, depth)?
+                } else {
+                    toggle_coordinates(arm, &happy, &probes[si], theta, depth)
+                };
                 let res = summarize_toggle(coords, arm, depth, si, seed, theta)?;
                 results.push(res);
             }
         }
     }
     let aggs = build_toggle_aggs(&results)?;
+    {
+        let arm_a20 = aggs
+            .iter()
+            .find(|a| a.arm == "armA_reversible" && a.depth == 20)
+            .ok_or("missing Arm A L=20 aggregate for reference check")?;
+        let geo = arm_a20
+            .geometric_mean
+            .as_ref()
+            .ok_or("Arm A L=20 geometric mean undefined in reference check")?;
+        let range = arm_a20
+            .range
+            .as_ref()
+            .ok_or("Arm A L=20 range undefined in reference check")?;
+        let geo_lo = geo.lo.to_sci(Round::Down);
+        let geo_hi = geo.hi.to_sci(Round::Up);
+        let range_lo = range.lo.to_sci(Round::Down);
+        let range_hi = range.hi.to_sci(Round::Up);
+        if geo_lo != REFERENCE_ARM_A_L20_GEO_LO
+            || geo_hi != REFERENCE_ARM_A_L20_GEO_HI
+            || range_lo != REFERENCE_ARM_A_L20_RANGE_LO
+            || range_hi != REFERENCE_ARM_A_L20_RANGE_HI
+        {
+            return Err(format!(
+                "Arm A L=20 netlist result differs from commit {REFERENCE_COMMIT}: geo={geo_lo}..{geo_hi} range=[{range_lo},{range_hi}]"
+            ));
+        }
+    }
     for agg in &aggs {
         transcript(&format!(
             "TOGGLE_DEPTH arm={} depth={} coords={} top_count={} bottom_count={} zero_count_total={} zero_fraction_gt_half_all_seeds={} defined_seeds={} t1_t3_status={}",
@@ -2300,6 +2746,12 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
     }
 
     let scores_text = toggle_scores_json(&results);
+    let scores_sha_inmem = hex_bytes(&sha256::sha256(scores_text.as_bytes()));
+    if scores_sha_inmem != REFERENCE_TOGGLE_SCORES_SHA256 {
+        return Err(format!(
+            "per-layer-keyed Arm A netlist scores differ from commit {REFERENCE_COMMIT}: {scores_sha_inmem} != {REFERENCE_TOGGLE_SCORES_SHA256}"
+        ));
+    }
     let scores_path = out_dir.join("toggle_scores.json");
     fs::write(&scores_path, &scores_text).map_err(|e| format!("write toggle_scores: {e}"))?;
     let scores_sha = sha_file(&scores_path)?;
@@ -2312,7 +2764,16 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
         "\"protocol\":{{\"width_bits\":64,\"key_bits\":64,\"probe_count_per_seed\":1000,\"seed_count\":5,\"depths\":{:?},\"arms\":[\"armA_reversible\",\"armB_irreversible\",\"armC_happy_gf2\"],\"coordinates_per_depth\":\"64*L\",\"top_1pct_count_rule\":\"ceil(n/100), max 1\",\"bottom_half_count_rule\":\"n/2\"}},\n",
         DEPTHS
     ));
-    summary.push_str("\"method\":{\"forward_pass\":\"all L layers use the seed baseline theta\",\"perturbation\":\"exactly one key bit b in 0..63 toggled in exactly one layer l in 0..L-1\",\"score\":\"exact integer sum over 1000 probes of squared Hamming distance popcount(y1 xor y0)^2\",\"t1_t3\":\"T1 = mean of top ceil(n/100) scores, T3 = mean of bottom n/2 scores, outward-rounded 120-bit dyadic intervals; T3==0 records T1/T3 as undefined\",\"geometric_mean\":\"outward-rounded 120-bit interval fifth root of product of 5 seed T1/T3 intervals\"},\n");
+    summary.push_str("\"method\":{\"arm_a_source\":\"per-layer-keyed .cy function with separate i64 key arguments theta_0..theta_{L-1} (64*L key bits total); gated with check/revcheck --tol 0/therm/rev_emit/prove/tools/verify_proof_c11 and evaluated from the lowered netlist\",\"forward_pass\":\"all L layers use the seed baseline theta\",\"perturbation\":\"exactly one key bit b in 0..63 toggled in exactly one layer l in 0..L-1\",\"score\":\"exact integer sum over 1000 probes of squared Hamming distance popcount(y1 xor y0)^2\",\"t1_t3\":\"T1 = mean of top ceil(n/100) scores, T3 = mean of bottom n/2 scores, outward-rounded 120-bit dyadic intervals; T3==0 records T1/T3 as undefined\",\"geometric_mean\":\"outward-rounded 120-bit interval fifth root of product of 5 seed T1/T3 intervals\"},\n");
+    summary.push_str(&format!(
+        "\"reference\":{{\"commit\":\"{}\",\"toggle_scores_sha256\":\"{}\",\"byte_exact_match\":true,\"arm_a_l20_geometric_mean_lo\":\"{}\",\"arm_a_l20_geometric_mean_hi\":\"{}\",\"arm_a_l20_range_lo\":\"{}\",\"arm_a_l20_range_hi\":\"{}\"}},\n",
+        REFERENCE_COMMIT,
+        REFERENCE_TOGGLE_SCORES_SHA256,
+        REFERENCE_ARM_A_L20_GEO_LO,
+        REFERENCE_ARM_A_L20_GEO_HI,
+        REFERENCE_ARM_A_L20_RANGE_LO,
+        REFERENCE_ARM_A_L20_RANGE_HI,
+    ));
     summary.push_str(&format!(
         "\"happy_checks\":{{\"topology\":\"{}\",\"tensors\":6,\"boundary_qubits\":{},\"bulk_qubits\":{},\"stabilizer_generators\":{},\"stabilizer_rank\":{},\"gf2_encoder_rank\":{},\"gf2_encoding_matrix_rank\":{},\"affine_check\":1}},\n",
         TOPOLOGY,
@@ -2420,6 +2881,13 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
         }
         summary.push_str(&format!("\"L{}\":\"{}\"", r.depth, r.netlist_sha256));
     }
+    summary.push_str("},\"proof_sha256\":{");
+    for (i, r) in receipts.iter().enumerate() {
+        if i > 0 {
+            summary.push_str(",");
+        }
+        summary.push_str(&format!("\"L{}\":\"{}\"", r.depth, r.proof_sha256));
+    }
     summary.push_str("}},\n");
     summary.push_str("\"source_control\":{\"python\":0,\"llvm\":0,\"clang\":0,\"xcode\":0,\"mlx\":0,\"coreml\":0,\"mps\":0,\"accelerate\":0,\"external_scientific_or_solver_libraries\":0,\"note\":\"Rust tool sources and .cy files only; standalone C11 checker is a pinned prebuilt binary and tools/verify_proof.c source; no compiler lowering internals are copied into this repository\"}\n");
     summary.push_str("}\n");
@@ -2428,7 +2896,7 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
     let summary_sha = sha_file(&summary_path)?;
 
     let receipts_json = format!(
-        "{{\"schema\":\"orbit-rev.fisher-per-layer-toggle-receipts/1\",\"digests\":{{\"coyote_apple_binary_sha256\":\"{}\",\"c11_checker_binary_sha256\":\"{}\",\"c11_checker_source_sha256\":\"{}\",\"probe_table_sha256\":\"{}\",\"full_toggle_scores_json_sha256\":\"{}\",\"summary_json_sha256\":\"{}\",\"netlist_sha256\":{{{}}}}},\"law\":\"SHA256SUMS pins every emitted source, netlist, log, probe table, toggle score JSON, summary JSON, receipts JSON and README; one-byte tamper of a netlist or toggle JSON must fail --verify-toggle-artifacts with non-zero exit\"}}\n",
+        "{{\"schema\":\"orbit-rev.fisher-per-layer-toggle-receipts/1\",\"digests\":{{\"coyote_apple_binary_sha256\":\"{}\",\"c11_checker_binary_sha256\":\"{}\",\"c11_checker_source_sha256\":\"{}\",\"probe_table_sha256\":\"{}\",\"full_toggle_scores_json_sha256\":\"{}\",\"summary_json_sha256\":\"{}\",\"netlist_sha256\":{{{}}},\"proof_sha256\":{{{}}}}},\"law\":\"SHA256SUMS pins every emitted source, netlist, proof JSON, log, probe table, toggle score JSON, summary JSON, receipts JSON and README; one-byte tamper of a netlist, proof JSON, or toggle JSON must fail --verify-toggle-artifacts with non-zero exit\"}}\n",
         coyote_sha,
         c11_sha,
         c11_src_sha,
@@ -2440,14 +2908,26 @@ fn run_toggle_experiment(out_dir: PathBuf, coyote: &str, c11: &str) -> Result<()
             .map(|r| format!("\"L{}\":\"{}\"", r.depth, r.netlist_sha256))
             .collect::<Vec<_>>()
             .join(","),
+        receipts
+            .iter()
+            .map(|r| format!("\"L{}\":\"{}\"", r.depth, r.proof_sha256))
+            .collect::<Vec<_>>()
+            .join(","),
     );
     fs::write(out_dir.join("receipts.json"), receipts_json)
         .map_err(|e| format!("write toggle receipts: {e}"))?;
 
     let readme = "Per-layer key flip sweep (toggle_distance, local)\n\
 ================================================\n\
-Width W=64 bits, key bits=64, 5 pinned seeds, 1000 probes/seed.\n\
+Width W=64 bits, key bits=64 per layer, 5 pinned seeds, 1000 probes/seed.\n\
 Depths L in [2, 3, 4, 6, 8, 12, 16, 20].\n\
+Arm A is authored directly as a per-layer-keyed .cy function with distinct key\n\
+arguments theta_0..theta_{L-1} (64*L key bits total).  Each source is gated by\n\
+coyote-apple check, revcheck --tol 0 (max|Delta| 0.000000), therm (zero garbage,\n\
+zero Landauer floor), rev_emit --json, prove (per-layer-keyed function, L=20\n\
+monolithic proof), and tools/verify_proof_c11 before any toggle row.\n\
+Arm A toggle scores are evaluated from the lowered per-layer-keyed netlist;\n\
+Arms B and C use the exact Rust per-layer toggle evaluators.\n\
 Unperturbed forward pass: all L layers use the seed baseline theta.\n\
 Perturbation: exactly one key bit b in 0..63 in exactly one layer l in 0..L-1.\n\
 Score per coordinate: exact integer sum over all 1000 probes of squared Hamming\n\
@@ -2456,12 +2936,15 @@ Sorted ascending: T1 = mean of top ceil(n/100) entries (min 1), T3 = mean of\n\
 bottom n/2 entries, using outward-rounded 120-bit dyadic intervals.\n\
 When T3 == 0, T1/T3 is recorded as undefined (no epsilon, no zero clamp), and\n\
 exact zero-entry counts are recorded per arm, depth, and seed.\n\
+Reference assertion: all 68160 coordinate scores are byte-exact against commit\n\
+1a846d0 (toggle_scores.json SHA-256 pinned), including Arm A L=20 geometric\n\
+mean interval 6.1952980487759742..6.1952980487759743 and range\n\
+[5.8690145894313320, 6.5910781506761944].\n\
 L=20 report: 5-seed geometric mean and [min, max] range per arm, plus reference\n\
 Nikolai Nedovodin values (A 6.21, B undefined with >50% zeros from L=8 onward,\n\
-C 4.96).  Gate Arm A through revcheck --tol 0, zero garbage bits, prove, and\n\
- tools/verify_proof_c11 before accepting any toggle row.\n\
-Negative control: --verify-toggle-artifacts checks SHA256SUMS and receipts; a\n\
-one-byte tamper of a netlist or toggle JSON exits non-zero.\n";
+C 4.96).\n\
+Negative control: --verify-toggle-artifacts checks SHA256SUMS, receipts, proofs;\n\
+one-byte tamper of a netlist, proof JSON, or toggle JSON exits non-zero.\n";
     fs::write(out_dir.join("README.txt"), readme).map_err(|e| format!("write toggle README: {e}"))?;
 
     let listed = write_file_hash_manifest(&out_dir)?;

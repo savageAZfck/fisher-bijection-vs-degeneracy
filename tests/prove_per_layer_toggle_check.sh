@@ -30,8 +30,8 @@ RUNLOG="$LOGDIR/per_layer_toggle_run.log"
 }
 need "$RUNLOG"
 grep -Fq 'HAPPY_EXACT network_tensors=6 boundary_qubits=20 bulk_qubits=6 stabilizer_generators=26 rank=26' "$RUNLOG" || fail "missing HaPPY exact network receipt"
-[ "$(grep -c '^Arm A gate PASS' "$RUNLOG" || true)" = 8 ] || fail "expected 8 Arm A gate PASS rows"
-grep -Fq 'FAIL_CLOSED Arm A revcheck/therm/rev_emit/prove/C11 all PASS before per-layer toggle rows' "$RUNLOG" || fail "missing fail-closed barrier receipt"
+[ "$(grep -c '^Arm A per-layer-keyed gate PASS' "$RUNLOG" || true)" = 8 ] || fail "expected 8 Arm A per-layer-keyed gate PASS rows"
+grep -Fq 'FAIL_CLOSED Arm A per-layer-keyed revcheck/therm/rev_emit/prove/C11 all PASS before per-layer toggle rows' "$RUNLOG" || fail "missing fail-closed barrier receipt"
 grep -Fq 'PASS per_layer_toggle' "$RUNLOG" || fail "missing final PASS line"
 grep -Fq 'TOGGLE_L20 arm=armA_reversible status=defined' "$RUNLOG" || fail "missing L=20 Arm A defined row"
 grep -Fq 'TOGGLE_L20 arm=armB_irreversible status=undefined' "$RUNLOG" || fail "missing L=20 Arm B undefined row"
@@ -51,6 +51,12 @@ need "$OUT/SHA256SUMS"
 for pat in '"width_bits":64' '"key_bits":64' '"probe_count_per_seed":1000' '"seed_count":5' \
            '"depths":[2, 3, 4, 6, 8, 12, 16, 20]' '"zero_count_by_seed":' \
            '"t1_t3_undefined_reason":"T3 == 0; T1/T3 is undefined (no epsilon substitution, no zero clamp)"' \
+           '"reference":{"commit":"1a846d0"' '"byte_exact_match":true' \
+           '"arm_a_l20_geometric_mean_lo":"6.1952980487759742e0"' \
+           '"arm_a_l20_geometric_mean_hi":"6.1952980487759743e0"' \
+           '"arm_a_l20_range_lo":"5.8690145894313320e0"' \
+           '"arm_a_l20_range_hi":"6.5910781506761944e0"' \
+           '"arm_a_source":"per-layer-keyed .cy function' \
            '"reference_nikolai_nedovodin"' '"l20_report"' '"by_arm_depth"'; do
     grep -Fq "$pat" "$OUT/summary.json" || fail "summary missing $pat"
 done
@@ -79,6 +85,13 @@ for L in 2 3 4 6 8 12 16 20; do
     grep -Fq 'max|Δ| 0.000000' "$OUT/logs/armA_L${L}.revcheck.log" || fail "L$L revcheck max_diff != 0"
     grep -Fq 'PASS verify_proof' "$OUT/logs/armA_L${L}.verify_proof.log" || fail "L$L C11 verify_proof failed"
     need "$OUT/netlists/armA_L${L}.net.json"
+    need "$OUT/proofs/armA_L${L}.proof.json"
+    need "$OUT/sources/armA_L${L}.cy"
+    grep -Fq 'rev host fn fisher_stack(st: i64, theta_0: i64' "$OUT/sources/armA_L${L}.cy" || fail "L$L source missing theta_0 per-layer key"
+    grep -Fq ", theta_$((L - 1)): i64" "$OUT/sources/armA_L${L}.cy" || fail "L$L source missing final per-layer key theta_$((L - 1))"
+    if grep -Fq 'fisher_stack(st: i64, theta: i64' "$OUT/sources/armA_L${L}.cy"; then
+        fail "L$L source still uses shared-key signature"
+    fi
 done
 
 "$BIN" --verify-toggle-artifacts "$OUT" > "$LOGDIR/per_layer_toggle_verify.log" 2>&1 || fail "toggle artifact verification failed"
@@ -97,6 +110,7 @@ tamper_one_byte() {
     echo "PASS negative control: one-byte tamper of toggle $rel rejected (rc!=0)"
 }
 tamper_one_byte net_tamper netlists/armA_L2.net.json
+tamper_one_byte proof_tamper proofs/armA_L2.proof.json
 tamper_one_byte scores_tamper toggle_scores.json
 tamper_one_byte summary_tamper summary.json
 tamper_one_byte probes_tamper probes.tsv
