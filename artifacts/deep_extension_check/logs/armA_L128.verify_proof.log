@@ -1,0 +1,1 @@
+prove mode=step_decomposition depth=128 prover_budget_seconds=15 monolithic_prove_within_budget=false step_kernels_proven=63 prove=PASS c11_step_proofs=PASS proof_receipt=proofs/armA_L128.proof_receipt.json proof_receipt_sha256=efe383eaa910797a3bb47585c4288bf8f3ed925cdeec94b75642c2846a8ec5d2

@@ -1,0 +1,1 @@
+rev_emit PASS depth=96 netlist_sha256=21ffda4e8a07e6d856314b598331e1e007f41391c89c0125a96b2219385e0dd2 garbage_bits_max=0 landauer_floor_joules=0.000000000000e0 gates=140512 cnot=85792 toffoli=54720 not=0

@@ -10,6 +10,7 @@
 
 mod dyadic;
 mod sha256;
+mod deep_extension;
 
 use dyadic::*;
 use std::cmp::Ordering;
@@ -3009,9 +3010,16 @@ fn real_main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut mode_verify: Option<PathBuf> = None;
     let mut mode_verify_toggle: Option<PathBuf> = None;
+    let mut mode_verify_deep: Option<PathBuf> = None;
+    let mut mode_verify_rust_deep: Option<PathBuf> = None;
+    let mut mode_export_blind: Option<PathBuf> = None;
     let mut out_dir = PathBuf::from("artifacts/fisher_bijection_vs_degeneracy");
     let mut toggle_out = PathBuf::from("artifacts/per_layer_toggle_check");
+    let mut deep_out = PathBuf::from("artifacts/deep_extension_check");
+    let mut rust_deep_out = PathBuf::from("artifacts/deep_extension_check_rust");
     let mut toggle_only = false;
+    let mut deep_only = false;
+    let mut rust_deep_only = false;
     let mut original_only = false;
     let mut coyote = std::env::var("COYOTE").unwrap_or_else(|_| {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
@@ -3038,8 +3046,37 @@ fn real_main() -> Result<(), String> {
                 i += 1;
                 toggle_out = PathBuf::from(args.get(i).ok_or("missing toggle out dir")?);
             }
+            "--deep-out" => {
+                i += 1;
+                deep_out = PathBuf::from(args.get(i).ok_or("missing deep out dir")?);
+            }
+            "--verify-deep-extension-artifacts" => {
+                i += 1;
+                mode_verify_deep =
+                    Some(PathBuf::from(args.get(i).ok_or("missing verify deep dir")?));
+            }
+            "--rust-deep-out" => {
+                i += 1;
+                rust_deep_out = PathBuf::from(args.get(i).ok_or("missing rust deep out dir")?);
+            }
+            "--verify-rust-deep-extension-artifacts" => {
+                i += 1;
+                mode_verify_rust_deep =
+                    Some(PathBuf::from(args.get(i).ok_or("missing verify rust deep dir")?));
+            }
+            "--export-blind-review" => {
+                i += 1;
+                mode_export_blind =
+                    Some(PathBuf::from(args.get(i).ok_or("missing export dir")?));
+            }
             "--toggle-only" => {
                 toggle_only = true;
+            }
+            "--deep-extension-only" => {
+                deep_only = true;
+            }
+            "--rust-deep-extension-only" | "--rust-deep-test" => {
+                rust_deep_only = true;
             }
             "--original-only" => {
                 original_only = true;
@@ -3056,17 +3093,32 @@ fn real_main() -> Result<(), String> {
         }
         i += 1;
     }
+    if let Some(dir) = mode_export_blind {
+        return deep_extension::export_blind_review(&dir);
+    }
+    if let Some(dir) = mode_verify_deep {
+        return deep_extension::verify_deep_extension(&dir, &c11);
+    }
+    if let Some(dir) = mode_verify_rust_deep {
+        return deep_extension::verify_rust_deep_extension(&dir);
+    }
     if let Some(dir) = mode_verify {
         return verify_artifacts(&dir);
     }
     if let Some(dir) = mode_verify_toggle {
         return verify_toggle_artifacts(&dir);
     }
+    if rust_deep_only {
+        return deep_extension::run_rust_deep_extension(rust_deep_out);
+    }
     if !Path::new(&coyote).exists() {
         return Err(format!("coyote binary not found: {coyote}"));
     }
     if !Path::new(&c11).exists() {
         return Err(format!("C11 checker binary not found: {c11}"));
+    }
+    if deep_only {
+        return deep_extension::run_deep_extension(deep_out, &coyote, &c11);
     }
     if toggle_only {
         return run_toggle_experiment(toggle_out, &coyote, &c11);
@@ -3631,6 +3683,7 @@ fn real_main() -> Result<(), String> {
     );
     if !original_only {
         run_toggle_experiment(toggle_out, &coyote, &c11)?;
+        deep_extension::run_deep_extension(deep_out, &coyote, &c11)?;
     }
     Ok(())
 }

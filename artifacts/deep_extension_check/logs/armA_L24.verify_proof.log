@@ -1,0 +1,7 @@
+STDOUT:
+PASS verify_proof: fisher_stack · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_L24.cy
+  rup: proof checked (71313 lemmas, 77437 propagations)
+  gates: 35176 valid involutions over 9344 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:

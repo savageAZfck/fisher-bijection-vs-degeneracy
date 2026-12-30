@@ -1,0 +1,819 @@
+== step_00 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_00
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168320 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_01 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_01
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_02 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_02
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_03 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_03
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_04 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_04
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_05 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_05
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_06 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_06
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_07 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_07
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_08 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_08
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_09 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_09
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_10 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_10
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_11 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_11
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_12 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_12
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_13 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_13
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168332 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_14 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_14
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168581 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_15 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_15
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168373 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_16 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_16
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_17 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_17
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_18 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_18
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_19 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_19
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_20 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_20
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_21 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_21
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_22 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_22
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_23 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_23
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_24 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_24
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_25 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_25
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_26 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_26
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_27 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_27
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_28 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_28
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_29 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_29
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168329 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_30 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_30
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 169716 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_31 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_31
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168331 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_32 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_32
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_33 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_33
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_34 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_34
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_35 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_35
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_36 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_36
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_37 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_37
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_38 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_38
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_39 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_39
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_40 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_40
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_41 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_41
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_42 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_42
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_43 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_43
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_44 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_44
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_45 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_45
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168376 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_46 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_46
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168591 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_47 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_47
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168329 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_48 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_48
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_49 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_49
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_50 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_50
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_51 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_51
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_52 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_52
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_53 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_53
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_54 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_54
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_55 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_55
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_56 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_56
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_57 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_57
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_58 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_58
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_59 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_59
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168315 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_60 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_60
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168320 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_61 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_61
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168430 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+
+== step_62 ==
+STDOUT:
+prove — /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy · function step_62
+  netlist 1527 gates · 512 wires · 128 input bits
+  miter 2665 vars · 9200 clauses
+  solver: cutpoints 3 · 2838 local conflicts (untrusted)
+  ✓ rup kernel: proof checked (3095 lemmas, 168439 propagations)
+  ✓ theorem equiv_forward: netlist equals source semantics for all 2^128 inputs
+  ✓ theorem reversing_restores_every_wire: kernel rule checked — all 1527 gates are involutions, reverse restores all 512 wires
+  ✓ pass — machine-checked for all inputs
+
+STDERR:
+

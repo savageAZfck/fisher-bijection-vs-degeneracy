@@ -1,0 +1,5 @@
+STDOUT:
+✓ /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_L24.cy — checked
+  host:     3 fns (0 reflex), 0 globals, 2 structs, 2 enums
+
+STDERR:

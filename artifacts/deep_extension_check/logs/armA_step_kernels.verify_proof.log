@@ -1,0 +1,567 @@
+== step_00 ==
+STDOUT:
+PASS verify_proof: step_00 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_01 ==
+STDOUT:
+PASS verify_proof: step_01 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_02 ==
+STDOUT:
+PASS verify_proof: step_02 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_03 ==
+STDOUT:
+PASS verify_proof: step_03 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_04 ==
+STDOUT:
+PASS verify_proof: step_04 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_05 ==
+STDOUT:
+PASS verify_proof: step_05 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_06 ==
+STDOUT:
+PASS verify_proof: step_06 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_07 ==
+STDOUT:
+PASS verify_proof: step_07 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_08 ==
+STDOUT:
+PASS verify_proof: step_08 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_09 ==
+STDOUT:
+PASS verify_proof: step_09 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_10 ==
+STDOUT:
+PASS verify_proof: step_10 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_11 ==
+STDOUT:
+PASS verify_proof: step_11 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_12 ==
+STDOUT:
+PASS verify_proof: step_12 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_13 ==
+STDOUT:
+PASS verify_proof: step_13 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_14 ==
+STDOUT:
+PASS verify_proof: step_14 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_15 ==
+STDOUT:
+PASS verify_proof: step_15 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_16 ==
+STDOUT:
+PASS verify_proof: step_16 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_17 ==
+STDOUT:
+PASS verify_proof: step_17 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_18 ==
+STDOUT:
+PASS verify_proof: step_18 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_19 ==
+STDOUT:
+PASS verify_proof: step_19 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_20 ==
+STDOUT:
+PASS verify_proof: step_20 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_21 ==
+STDOUT:
+PASS verify_proof: step_21 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_22 ==
+STDOUT:
+PASS verify_proof: step_22 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_23 ==
+STDOUT:
+PASS verify_proof: step_23 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_24 ==
+STDOUT:
+PASS verify_proof: step_24 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_25 ==
+STDOUT:
+PASS verify_proof: step_25 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_26 ==
+STDOUT:
+PASS verify_proof: step_26 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_27 ==
+STDOUT:
+PASS verify_proof: step_27 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_28 ==
+STDOUT:
+PASS verify_proof: step_28 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_29 ==
+STDOUT:
+PASS verify_proof: step_29 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_30 ==
+STDOUT:
+PASS verify_proof: step_30 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_31 ==
+STDOUT:
+PASS verify_proof: step_31 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_32 ==
+STDOUT:
+PASS verify_proof: step_32 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_33 ==
+STDOUT:
+PASS verify_proof: step_33 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_34 ==
+STDOUT:
+PASS verify_proof: step_34 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_35 ==
+STDOUT:
+PASS verify_proof: step_35 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_36 ==
+STDOUT:
+PASS verify_proof: step_36 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_37 ==
+STDOUT:
+PASS verify_proof: step_37 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_38 ==
+STDOUT:
+PASS verify_proof: step_38 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_39 ==
+STDOUT:
+PASS verify_proof: step_39 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_40 ==
+STDOUT:
+PASS verify_proof: step_40 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_41 ==
+STDOUT:
+PASS verify_proof: step_41 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_42 ==
+STDOUT:
+PASS verify_proof: step_42 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_43 ==
+STDOUT:
+PASS verify_proof: step_43 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_44 ==
+STDOUT:
+PASS verify_proof: step_44 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_45 ==
+STDOUT:
+PASS verify_proof: step_45 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_46 ==
+STDOUT:
+PASS verify_proof: step_46 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_47 ==
+STDOUT:
+PASS verify_proof: step_47 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_48 ==
+STDOUT:
+PASS verify_proof: step_48 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_49 ==
+STDOUT:
+PASS verify_proof: step_49 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_50 ==
+STDOUT:
+PASS verify_proof: step_50 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_51 ==
+STDOUT:
+PASS verify_proof: step_51 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_52 ==
+STDOUT:
+PASS verify_proof: step_52 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_53 ==
+STDOUT:
+PASS verify_proof: step_53 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_54 ==
+STDOUT:
+PASS verify_proof: step_54 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_55 ==
+STDOUT:
+PASS verify_proof: step_55 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_56 ==
+STDOUT:
+PASS verify_proof: step_56 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_57 ==
+STDOUT:
+PASS verify_proof: step_57 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_58 ==
+STDOUT:
+PASS verify_proof: step_58 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_59 ==
+STDOUT:
+PASS verify_proof: step_59 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_60 ==
+STDOUT:
+PASS verify_proof: step_60 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_61 ==
+STDOUT:
+PASS verify_proof: step_61 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
+== step_62 ==
+STDOUT:
+PASS verify_proof: step_62 · /Users/adamclark/bad_apple/fisher-bijection-vs-degeneracy/artifacts/deep_extension_check/sources/armA_step_kernels.cy
+  rup: proof checked (3095 lemmas, 3469 propagations)
+  gates: 1527 valid involutions over 512 wires
+  theorems: equiv_forward, reversing_restores_every_wire
+
+STDERR:
+
